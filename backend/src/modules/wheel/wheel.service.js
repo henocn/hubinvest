@@ -113,7 +113,17 @@ const status = async ({ player }) => {
   return { spinsAllowed: allowed, spinsLeft, won };
 };
 
-// Tire une case au hasard parmi celles visibles : le tour est enregistré et le stock décompté dans la même transaction.
+// Tirage d'un tour : gagné avec la chance réglée dans le code (wheelWinChance, 10 %), sinon perdu, puis une case au hasard
+// du bon genre parmi celles visibles. S'il n'y a que des lots ou que des cases perdantes, la case est prise parmi elles.
+const drawSegment = (segments, randomIndex) => {
+  const prizes = segments.filter((segment) => segment.kind === 'prize');
+  const losing = segments.filter((segment) => segment.kind !== 'prize');
+  let pool = segments;
+  if (prizes.length && losing.length) pool = randomIndex(100) < settingsService.wheelWinChance() ? prizes : losing;
+  return pool[randomIndex(pool.length)];
+};
+
+// Tire une case parmi celles visibles : le tour est enregistré et le stock décompté dans la même transaction.
 // Pas de code à saisir : le joueur identifié joue directement, autant de tours que le réglage le permet.
 const spin = async ({ player, wheel }, language, randomIndex = crypto.randomInt) => {
   settingsService.assertOpen('wheelOpen');
@@ -126,7 +136,7 @@ const spin = async ({ player, wheel }, language, randomIndex = crypto.randomInt)
     if (!segments.length) throw new AppError(409, 'WHEEL_EMPTY', 'La roue n’est pas encore prête. Revenez dans un instant.');
 
     const wheelCode = await playerCode(passport, allowed, transaction);
-    const chosen = segments[randomIndex(segments.length)];
+    const chosen = drawSegment(segments, randomIndex);
     if (chosen.kind === 'prize') await wheelRepository.recordAward(chosen, transaction);
     await wheelRepository.createPlay({
       wheelCodeId: wheelCode.id,

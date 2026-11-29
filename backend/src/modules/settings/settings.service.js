@@ -84,6 +84,10 @@ const requiredPassages = () => CHALLENGE_STEPS;
 const challengeRewardStock = () => Math.max(0, Number(cache.challengeRewardStock) || 0);
 
 const wheelSpinsPerPlayer = () => Math.max(1, Number(cache.wheelSpinsPerCode) || 1);
+// Chance de gagner un lot à chaque tour, en %, fixée dans le code seulement (ni réglage ni affichage) : la roue garde
+// ses cases (5 perdantes, 4 lots), le serveur tire d'abord gagné ou perdu avec cette chance, puis la case.
+const WHEEL_WIN_CHANCE = 10;
+const wheelWinChance = () => WHEEL_WIN_CHANCE;
 
 const b2bSchedule = () => ({
   tables: Math.max(1, Number(cache.b2bTables) || 1),
@@ -185,4 +189,4 @@ const publicSettings = () => {
   return rest;
 };
 
-module.exports = { MODULES, load, current, requiredPassages, challengeRewardStock, wheelSpinsPerPlayer, b2bSchedule, studioSchedule, guichetSchedule, studioFormats, studioFormatLabel, investorFollowUpDelay, investorQualificationFields, assertOpen, update, setScreenVideo, cleanScreenVideos, publicSettings, _reset: () => { cache = defaults(); } };
+module.exports = { MODULES, load, current, requiredPassages, challengeRewardStock, wheelSpinsPerPlayer, wheelWinChance, b2bSchedule, studioSchedule, guichetSchedule, studioFormats, studioFormatLabel, investorFollowUpDelay, investorQualificationFields, assertOpen, update, setScreenVideo, cleanScreenVideos, publicSettings, _reset: () => { cache = defaults(); } };

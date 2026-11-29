@@ -1114,9 +1114,10 @@ const PASSPORTS = {
   [OTHER_PLAYER]: { id: 'passport-c', email: null, phone: '+22890000001' },
   ['d'.repeat(64)]: { id: 'passport-d', email: 'd@example.com', phone: null },
 };
-const wheelSetup = (context, { segments, spins = 1, plays = [] }) => {
+const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25 }) => {
   const codes = [];
   context.mock.method(settingsService, 'wheelSpinsPerPlayer', () => spins);
+  context.mock.method(settingsService, 'wheelWinChance', () => chance);
   context.mock.method(wheelRepository.sequelize, 'transaction', async (callback) => callback({ LOCK: { UPDATE: 'UPDATE' } }));
   context.mock.method(wheelRepository, 'findPlayerForUpdate', async (token) => PASSPORTS[token] || null);
   context.mock.method(wheelRepository, 'findPlayerPlays', async (passport) => {
@@ -1142,7 +1143,10 @@ test('la roue se joue sans code : un tour par défaut, le lot décompté et un c
   const { plays, codes } = wheelSetup(context, { segments: [prize, lose] });
 
   assert.deepEqual(await wheelService.status({ player: PLAYER }), { spinsAllowed: 1, spinsLeft: 1, won: null });
-  const outcome = await wheelService.spin({ player: PLAYER }, 'fr', (length) => { assert.equal(length, 2); return 0; });
+  // Premier tirage sur 100 (gagné si moins de 25), puis la case parmi les lots.
+  const draws = [];
+  const outcome = await wheelService.spin({ player: PLAYER }, 'fr', (length) => { draws.push(length); return 0; });
+  assert.deepEqual(draws, [100, 1]);
   assert.equal(outcome.result.id, 'p1');
   assert.deepEqual(Object.keys(outcome.result).sort(), ['id', 'kind', 'label']);
   assert.equal(outcome.spinsLeft, 0);
@@ -1162,7 +1166,7 @@ test('dès qu’on gagne un lot, c’est fini : plus de tour même s’il en res
   const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
   const { plays } = wheelSetup(context, { segments: [prize, lose], spins: 3 });
 
-  const first = await wheelService.spin({ player: PLAYER }, 'fr', () => 1);
+  const first = await wheelService.spin({ player: PLAYER }, 'fr', (length) => (length === 100 ? 25 : 0));
   assert.equal(first.result.kind, 'lose');
   assert.equal(first.spinsLeft, 2);
   const second = await wheelService.spin({ player: PLAYER }, 'fr', () => 0);
@@ -1174,6 +1178,21 @@ test('dès qu’on gagne un lot, c’est fini : plus de tour même s’il en res
   await assert.rejects(wheelService.spin({ player: OTHER_PLAYER }, 'fr', () => 1), (error) => error.code === 'WHEEL_ALREADY_WON');
   assert.equal(plays.length, 2);
   assert.equal(prize.awarded, 1);
+});
+
+test('la chance de gagner réglée décide du tirage, sans changer les cases de la roue', async (context) => {
+  const prizes = [1, 2, 3, 4].map((n) => ({ id: `p${n}`, kind: 'prize', label: `Lot ${n}`, quantity: 50, awarded: 0, isActive: true }));
+  const losing = [1, 2, 3, 4, 5].map((n) => ({ id: `l${n}`, kind: 'lose', label: `Perdu ${n}`, quantity: null, awarded: 0, isActive: true }));
+  wheelSetup(context, { segments: [...prizes, ...losing], chance: 25 });
+
+  // 24 sur 100 : gagné ; 25 sur 100 : perdu. La roue montre toujours 5 cases perdantes et 4 lots.
+  const won = await wheelService.spin({ player: PLAYER }, 'fr', (length) => (length === 100 ? 24 : 0));
+  assert.equal(won.result.kind, 'prize');
+  assert.equal(won.segments.filter((segment) => segment.kind === 'lose').length, 5);
+  assert.equal(won.segments.filter((segment) => segment.kind === 'prize').length, 4);
+  const lost = await wheelService.spin({ player: 'd'.repeat(64) }, 'fr', (length) => (length === 100 ? 25 : 0));
+  assert.equal(lost.result.kind, 'lose');
+  assert.ok(!('wheelWinChance' in settingsService.publicSettings()));
 });
 
 test('le joueur a exactement le nombre de tours réglé, avec le même code à chaque tour', async (context) => {
@@ -2179,7 +2198,8 @@ test('roue : toutes les cases perdantes et 4 lots tirés au hasard ; le tirage s
   wheelSetup(context, { segments });
   const outcome = await wheelService.spin({ player: PLAYER, wheel: shown.map((segment) => segment.id) }, 'fr', () => 0);
   assert.deepEqual(outcome.segments.map((segment) => segment.id), shown.map((segment) => segment.id));
-  assert.equal(outcome.result.id, shown[0].id);
+  // Tirage « gagné » (0 sur 100), puis la première case parmi les lots de la roue affichée.
+  assert.equal(outcome.result.id, shown.find((segment) => segment.kind === 'prize').id);
 
   // Une roue envoyée invalide (lot inconnu, perdantes manquantes) est remplacée par une nouvelle roue valable.
   wheelSetup(context, { segments });
