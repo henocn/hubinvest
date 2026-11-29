@@ -27,6 +27,9 @@ const defaults = () => ({
   challengeRewardStock: 0,
   // Tours de roue de chaque joueur identifié (sans code à saisir). Clé historique : « par code ».
   wheelSpinsPerCode: 1,
+  // Chance de gagner un lot à chaque tour, en %, quel que soit le nombre de cases : la roue garde ses cases (5 perdantes,
+  // 4 lots), le serveur tire d'abord gagné ou perdu avec cette chance, puis la case. Jamais envoyée au site public.
+  wheelWinChance: 10,
   // Rencontre B2B : tables, durée d'un rendez-vous et horaires (heure de Lomé). Le document fixe 20 minutes ; le reste est à confirmer.
   b2bTables: 4,
   b2bMeetingMinutes: 20,
@@ -84,6 +87,10 @@ const requiredPassages = () => CHALLENGE_STEPS;
 const challengeRewardStock = () => Math.max(0, Number(cache.challengeRewardStock) || 0);
 
 const wheelSpinsPerPlayer = () => Math.max(1, Number(cache.wheelSpinsPerCode) || 1);
+const wheelWinChance = () => {
+  const value = Number(cache.wheelWinChance);
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 10;
+};
 
 const b2bSchedule = () => ({
   tables: Math.max(1, Number(cache.b2bTables) || 1),
@@ -181,8 +188,8 @@ const setScreenVideo = async (file, user) => {
 
 // Ce que le site public a besoin de savoir : modules ouverts et nombre de stands des Défis.
 const publicSettings = () => {
-  const { investorQualificationFields: _fields, ...rest } = current();
+  const { investorQualificationFields: _fields, wheelWinChance: _chance, ...rest } = current();
   return rest;
 };
 
-module.exports = { MODULES, load, current, requiredPassages, challengeRewardStock, wheelSpinsPerPlayer, b2bSchedule, studioSchedule, guichetSchedule, studioFormats, studioFormatLabel, investorFollowUpDelay, investorQualificationFields, assertOpen, update, setScreenVideo, cleanScreenVideos, publicSettings, _reset: () => { cache = defaults(); } };
+module.exports = { MODULES, load, current, requiredPassages, challengeRewardStock, wheelSpinsPerPlayer, wheelWinChance, b2bSchedule, studioSchedule, guichetSchedule, studioFormats, studioFormatLabel, investorFollowUpDelay, investorQualificationFields, assertOpen, update, setScreenVideo, cleanScreenVideos, publicSettings, _reset: () => { cache = defaults(); } };
