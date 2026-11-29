@@ -23,7 +23,6 @@ const update = Joi.object({
   ),
   challengeRewardStock: Joi.number().integer().min(0).max(100000),
   wheelSpinsPerCode: Joi.number().integer().min(1).max(20),
-  wheelWinChance: Joi.number().integer().min(0).max(100),
   b2bTables: Joi.number().integer().min(1).max(50),
   b2bMeetingMinutes: Joi.number().integer().min(5).max(120),
   b2bDayStart: Joi.string().pattern(timeOfDay),
