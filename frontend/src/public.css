@@ -3515,21 +3515,6 @@ main h1:not(.sr-only)::before {
   font-size: 1.02rem;
 }
 
-.rules-game h3 span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--green);
-}
-
-.rules-game.is-wheel h3 span {
-  color: var(--ink);
-  background: var(--yellow);
-}
-
 .rules-game ol {
   display: grid;
   gap: 8px;
