@@ -113,7 +113,7 @@ const status = async ({ player }) => {
   return { spinsAllowed: allowed, spinsLeft, won };
 };
 
-// Tirage d'un tour : gagné avec la chance réglée dans le code (wheelWinChance, 10 %), sinon perdu, puis une case au hasard
+// Tirage d'un tour : gagné avec la chance réglée dans le code (wheelWinChance, 20 %), sinon perdu, puis une case au hasard
 // du bon genre parmi celles visibles. S'il n'y a que des lots ou que des cases perdantes, la case est prise parmi elles.
 const drawSegment = (segments, randomIndex) => {
   const prizes = segments.filter((segment) => segment.kind === 'prize');

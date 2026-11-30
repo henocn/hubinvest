@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Package, PackageOpen, TimerOff } from 'lucide-react';
+import { Check, CircleAlert, TimerOff } from 'lucide-react';
 import Confetti, { ConfettiRain } from '../components/Confetti';
 import { GiftArt, TrophyArt } from '../components/ServiceArt';
 import { api } from '../lib/api';
@@ -71,8 +71,8 @@ function Countdown({ expiresAt, total, onEnd }) {
 
 // Page ouverte par le QR du comptoir (Stand API-ZF). Le scan ne marque rien : l'écran, en fête (confettis, cadeau qui
 // saute), montre le nom du joueur, son cadeau (lot de la roue ; la récompense du Défi n'est pas précisée) et dix minutes
-// de compte à rebours. Le joueur touche « Récupérer » devant l'équipe : l'écran vert vivant confirme la remise. Un second
-// passage affiche en rouge l'heure de la dernière récupération.
+// de compte à rebours, puis « Récupéré ? » et un bouton « Oui » touché devant l'équipe. Sur la même page, le cadeau est
+// alors marqué récupéré (heure qui défile) et c'est fini. Un second passage affiche en rouge l'heure de la dernière récupération.
 export default function RewardPage({ sig }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -136,20 +136,21 @@ export default function RewardPage({ sig }) {
   const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en-GB' : 'fr-FR';
   const when = (date) => new Intl.DateTimeFormat(locale, { timeZone: 'Africa/Lome', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(date);
 
-  if (state.status === 'ready' || state.status === 'collecting') {
-    const { preview } = state;
-    const prizes = preview.items.filter((item) => item.kind === 'prize');
-    const hasReward = preview.items.some((item) => item.kind === 'reward');
-    const total = new Date(preview.expiresAt).getTime() - (preview.startedAt || Date.now() - 600_000);
+  // Une seule page : après « Oui », la même page reste (nom, cadeau, confettis) et dit « Récupéré » avec l'heure qui défile.
+  if (['ready', 'collecting', 'claimed'].includes(state.status)) {
+    const done = state.status === 'claimed';
+    const view = done ? state.result : state.preview;
+    const prizes = view.items.filter((item) => item.kind === 'prize');
+    const hasReward = view.items.some((item) => item.kind === 'reward');
     return (
-      <main className="reward-page is-ready">
+      <main className={`reward-page is-ready${done ? ' is-done' : ''}`}>
         <span className="reward-rays" aria-hidden="true" />
         <ConfettiRain />
-        <Confetti />
+        <Confetti key={done ? 'done' : 'ready'} />
         <div className="reward-stage">
           {prizes.length ? <GiftArt /> : <TrophyArt />}
           <p className="reward-kicker">{t('reward.congrats')}</p>
-          <h1 className="reward-person">{preview.displayName}</h1>
+          <h1 className="reward-person">{view.displayName}</h1>
           {prizes.length > 0 && (
             <div className="reward-gift">
               <small>{t(prizes.length > 1 ? 'reward.yourGifts' : 'reward.yourGift')}</small>
@@ -157,32 +158,23 @@ export default function RewardPage({ sig }) {
               {hasReward && <span>+ {t('reward.challengeReward')}</span>}
             </div>
           )}
-          <Countdown expiresAt={preview.expiresAt} total={Math.min(600_000, Math.max(1, total))} onEnd={expire} />
-          <button className="button reward-collect" type="button" onClick={collect} disabled={state.status === 'collecting'}>
-            <Package className="reward-collect-box" size={24} aria-hidden="true" />
-            {state.status === 'collecting' ? t('reward.collecting') : t('reward.collect')}
-          </button>
-          <p className="reward-hint">{t('reward.collectHint')}</p>
+          {done ? (
+            <div className="reward-done" role="status">
+              <span className="reward-done-check" aria-hidden="true"><Check size={34} strokeWidth={3.2} /></span>
+              <strong>{t('reward.claimed')}</strong>
+              <LiveClock since={state.at} />
+            </div>
+          ) : (
+            <>
+              <Countdown expiresAt={state.preview.expiresAt} total={600_000} onEnd={expire} />
+              <p className="reward-question">{t('reward.question')}</p>
+              <button className="button reward-collect" type="button" onClick={collect} disabled={state.status === 'collecting'}>
+                {state.status === 'collecting' ? t('reward.collecting') : t('reward.yes')}
+              </button>
+              <p className="reward-hint">{t('reward.collectHint')}</p>
+            </>
+          )}
         </div>
-      </main>
-    );
-  }
-
-  if (state.status === 'claimed') {
-    return (
-      <main className="reward-page is-claimed" role="status">
-        <ConfettiRain />
-        <Confetti />
-        <span className="reward-box" aria-hidden="true"><PackageOpen size={84} strokeWidth={1.6} /></span>
-        <p className="reward-name">{state.result.displayName}</p>
-        <h1>{t('reward.claimed')}</h1>
-        {state.result.items.length > 0 && (
-          <ul className="reward-items">
-            {state.result.items.map((item, index) => <li key={index}>{item.kind === 'reward' ? t('reward.challengeReward') : t('reward.wheelPrize', { label: item.label })}</li>)}
-          </ul>
-        )}
-        <p>{t('reward.show')}</p>
-        <LiveClock since={state.at} />
       </main>
     );
   }
