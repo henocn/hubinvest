@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, MessageCircleQuestion } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BriefcaseBusiness, MapPin, MessageCircleQuestion } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api, resolveAssetUrl } from '../lib/api';
 import { publicErrorMessage } from '../lib/public-error';
@@ -153,33 +153,42 @@ function HomeHero({ data, formats, now }) {
   );
 }
 
-// Stand à l'affiche du jour : un bandeau discret (vignette, nom, emplacement) qui mène à sa fiche.
+// Stand à l'affiche du jour, sans écrire « À l'affiche » : une grande carte (photo du stand, logo, nom, activité,
+// emplacement) qu'un reflet traverse régulièrement et qu'une étoile signale ; toute la carte mène à sa fiche. Photo et
+// informations restent séparées (rien n'est posé sur la photo).
 function SpotlightCard({ spotlight }) {
   const { t } = useTranslation();
   const { occupant } = spotlight;
-  const image = occupant.logoUrl || occupant.coverImageUrl;
   const location = spotlight.location || occupant.standLabel;
+  const cover = occupant.coverImageUrl || occupant.logoUrl;
   return (
-    <Link className="home-spotlight" to={`/stands/${occupant.slug}`}>
-      <span className={`home-spotlight-thumb${occupant.logoUrl ? ' is-logo' : ''}`}>
-        {image ? <img src={resolveAssetUrl(image)} alt="" /> : <span aria-hidden="true">{occupant.name.slice(0, 1)}</span>}
+    <Link className="home-spotlight" to={`/stands/${occupant.slug}`} aria-label={`${t('home.spotlight')} : ${occupant.name}`}>
+      <span className={`home-spotlight-photo${occupant.coverImageUrl ? '' : ' is-logo'}`}>
+        {cover ? <img src={resolveAssetUrl(cover)} alt="" /> : <span aria-hidden="true">{occupant.name.slice(0, 1)}</span>}
       </span>
-      <span className="home-spotlight-text">
-        <small>{t('home.spotlight')}</small>
-        <strong>{occupant.name}</strong>
-        {location && <span>{location}</span>}
+      <span className="home-spotlight-body">
+        <svg className="home-spotlight-star" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path className="home-spotlight-rays" d="M24 1v7M24 40v7M1 24h7M40 24h7M7.7 7.7l5 5M35.3 35.3l5 5M7.7 40.3l5-5M35.3 12.7l5-5" stroke="#ffcf15" strokeWidth="3" strokeLinecap="round" />
+          <path d="M24 11l3.9 8.1 8.9 1.2-6.5 6.2 1.6 8.8L24 31.1l-7.9 4.2 1.6-8.8-6.5-6.2 8.9-1.2z" fill="#ffcf15" stroke="#0f1822" strokeWidth="2.2" strokeLinejoin="round" />
+        </svg>
+        <span className="home-spotlight-brand">
+          {occupant.logoUrl && occupant.coverImageUrl && <img className="home-spotlight-logo" src={resolveAssetUrl(occupant.logoUrl)} alt="" />}
+          <strong>{occupant.name}</strong>
+        </span>
+        {occupant.activity && <span className="home-spotlight-activity">{occupant.activity}</span>}
+        {location && <span className="home-spotlight-place"><MapPin size={15} aria-hidden="true" />{location}</span>}
       </span>
-      <ArrowRight className="home-spotlight-arrow" size={18} aria-hidden="true" />
     </Link>
   );
 }
 
-// Un rendez-vous à venir : même bloc de couleur que dans la grille du jour, empilé sous son jour.
+// Un rendez-vous à venir : même bloc de couleur que dans la grille du jour, avec son jour en tête.
 function UpcomingBlock({ event, formats }) {
   const { t } = useTranslation();
   const location = event.location || event.occupant?.standLabel;
   return (
     <li className={`day-block is-static type-${event.type}`}>
+      <span className="upcoming-day">{formats.weekday.format(new Date(event.startsAt))}</span>
       <span className="day-block-time">
         {formats.time.format(new Date(event.startsAt))}
         {event.endsAt && `–${formats.time.format(new Date(event.endsAt))}`}
@@ -210,28 +219,37 @@ function TodaySchedule({ events, formats, now }) {
   );
 }
 
-// À venir : regroupé par jour.
+// À venir : une bande qui défile d'elle-même (une carte toutes les 4 s, retour au début à la fin), qu'on fait aussi glisser
+// au doigt ; elle s'arrête dès qu'on la touche ou qu'on la survole. Si l'appareil limite les animations, elle reste immobile.
 function UpcomingSchedule({ events, formats }) {
   const { t } = useTranslation();
-  const days = events.reduce((groups, event) => {
-    const day = formats.weekday.format(new Date(event.startsAt));
-    const group = groups.find((item) => item.day === day);
-    if (group) group.events.push(event);
-    else groups.push({ day, events: [event] });
-    return groups;
-  }, []);
+  const trackRef = useRef(null);
+  const [held, setHeld] = useState(false);
+  const release = useRef(0);
+
+  useEffect(() => {
+    if (held || events.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => {
+      const track = trackRef.current;
+      const card = track?.firstElementChild;
+      if (!card || document.hidden) return;
+      const step = card.getBoundingClientRect().width + 10;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: 'smooth' });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [events.length, held]);
+  useEffect(() => () => window.clearTimeout(release.current), []);
+
+  const hold = () => { window.clearTimeout(release.current); setHeld(true); };
+  const letGo = () => { window.clearTimeout(release.current); release.current = window.setTimeout(() => setHeld(false), 5000); };
 
   return (
     <section className="home-schedule is-upcoming" aria-labelledby="home-upcoming-title">
       <h2 id="home-upcoming-title">{t('home.upcoming')}</h2>
-      {days.map(({ day, events: dayEvents }) => (
-        <div className="program-day" key={day}>
-          <h3>{day}</h3>
-          <ol className="day-stack">
-            {dayEvents.map((event) => <UpcomingBlock event={event} formats={formats} key={event.id} />)}
-          </ol>
-        </div>
-      ))}
+      <ol className="upcoming-track" ref={trackRef} onPointerDown={hold} onPointerUp={letGo} onPointerCancel={letGo} onMouseEnter={hold} onMouseLeave={letGo} onFocus={hold} onBlur={letGo}>
+        {events.map((event) => <UpcomingBlock event={event} formats={formats} key={event.id} />)}
+      </ol>
     </section>
   );
 }

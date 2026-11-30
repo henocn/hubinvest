@@ -4,7 +4,7 @@ const programEventRepository = require('./program-event.repository');
 const { events: realtime } = require('../realtime/realtime.service');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UPCOMING_LIMIT = 4;
+const UPCOMING_LIMIT = 12;
 
 // Renvoie le début de la journée du Hub (Lomé est à UTC+0 toute l'année).
 const startOfHubDay = (date) => {
