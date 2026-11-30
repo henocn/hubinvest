@@ -678,7 +678,7 @@ test('« Trouvez les 5 étapes » : quatre stands de l’Espace Industrie termin
   await assert.rejects(scan('industry-5'), (error) => error.code === 'CHALLENGE_ALREADY_COMPLETED');
 });
 
-test('passage par QR : questions sur les produits et services du stand, ticket signé, deux bonnes réponses valident', async (context) => {
+test('passage par QR : une seule question sur les produits ou services du stand, ticket signé, la bonne réponse valide', async (context) => {
   const { sign } = require('../src/shared/passage-sign');
   const stands = [
     { id: 'stand-a', name: 'Gount', slug: 'gount', space: 'industry', products: '- Poteaux en béton\n- Pavés', services: '- Livraison sur chantier' },
@@ -701,19 +701,27 @@ test('passage par QR : questions sur les produits et services du stand, ticket s
 
   const quiz = await challengePassageService.quiz({ slug: 'sofaco', sig: sign('stand', 'stand-b'), player: PLAYER }, 'fr');
   assert.equal(quiz.status, 'ready');
-  assert.deepEqual(quiz.questions.map((question) => question.kind), ['products', 'services']);
-  // Produits : un vrai produit du stand parmi les choix ; services : le stand n'en a pas, seule « Aucune » est juste.
+  // Sofaco n'a que des produits : une seule question, sur ses produits, avec un vrai produit parmi les choix.
+  assert.deepEqual(quiz.questions.map((question) => question.kind), ['products']);
   assert.ok(quiz.questions[0].options.some((option) => ['Réfrigérateurs', 'Congélateurs'].includes(option)));
-  assert.equal(quiz.questions[1].options.at(-1), '');
+  assert.equal(quiz.questions[0].options.at(-1), '');
   assert.ok(!JSON.stringify(quiz).includes('"answer"'));
 
+  // Fiche vide : une question sur les produits, et seule « Aucune de ces réponses » est juste.
+  const { buildQuiz } = require('../src/modules/challenge-passage/challenge-quiz');
+  const empty = buildQuiz({ id: 'stand-d', products: null, services: '' }, stands);
+  assert.equal(empty.length, 1);
+  assert.equal(empty[0].kind, 'products');
+  assert.equal(empty[0].answer, empty[0].options.length - 1);
+  assert.ok(empty[0].options.slice(0, -1).every(Boolean));
+
   const products = quiz.questions[0].options.findIndex((option) => ['Réfrigérateurs', 'Congélateurs'].includes(option));
-  const wrong = await challengePassageService.answer({ ticket: quiz.ticket, player: PLAYER, answers: [products, 0] });
+  const wrong = await challengePassageService.answer({ ticket: quiz.ticket, player: PLAYER, answers: [quiz.questions[0].options.length - 1] });
   assert.deepEqual(wrong, { correct: false, retryIn: 30 });
   assert.equal(created.length, 0);
   assert.equal((await challengePassageService.quiz({ slug: 'sofaco', sig: sign('stand', 'stand-b'), player: PLAYER }, 'fr')).status, 'wait');
 
-  const right = await challengePassageService.answer({ ticket: quiz.ticket, player: PLAYER, answers: [products, 3] });
+  const right = await challengePassageService.answer({ ticket: quiz.ticket, player: PLAYER, answers: [products] });
   assert.deepEqual(right, { correct: true });
   assert.equal(created[0].occupantId, 'stand-b');
   assert.equal(created[0].validatedByUserId, null);

@@ -23,7 +23,7 @@ function useCountdown(seconds) {
   return left;
 }
 
-// Les deux questions, l'une après l'autre : un toucher par réponse, puis le résultat.
+// La question du passage (une seule) : un toucher pour répondre, puis le résultat.
 function QuizDialog({ quiz, player, onClose, onRetry }) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
@@ -91,7 +91,7 @@ function QuizDialog({ quiz, player, onClose, onRetry }) {
   return (
     <PublicDialog title={quiz.stand.name} onClose={onClose} locked={busy} className="passage-dialog">
       <div className="passage-quiz" key={index}>
-        <span className="passage-step">{t('passage.question', { count: index + 1, total: quiz.questions.length })}</span>
+        {quiz.questions.length > 1 && <span className="passage-step">{t('passage.question', { count: index + 1, total: quiz.questions.length })}</span>}
         <h3>{t(`passage.ask.${question.kind}`)}</h3>
         <ul>
           {question.options.map((option, optionIndex) => (
@@ -107,7 +107,7 @@ function QuizDialog({ quiz, player, onClose, onRetry }) {
   );
 }
 
-// Page ouverte par le QR posé devant un stand : prendre contact, ou valider son passage du Défi en deux questions.
+// Page ouverte par le QR posé devant un stand : prendre contact, ou valider son passage du Défi en une question.
 export default function PassagePage({ slug, sig }) {
   const { t } = useTranslation();
   const settings = useSiteSettings();

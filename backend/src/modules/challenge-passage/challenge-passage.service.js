@@ -33,7 +33,7 @@ const stats = async (user) => {
 
 const industryPassages = (passages) => passages.filter((passage) => passage.occupant?.space !== 'apizf');
 
-// Enregistre le passage d'un joueur sur un stand de l'Espace Industrie (QR du stand et deux questions ; plus de scan par l'occupant).
+// Enregistre le passage d'un joueur sur un stand de l'Espace Industrie (QR du stand et une question ; plus de scan par l'occupant).
 // « Trouvez les 5 étapes » : quatre stands de l'Espace Industrie, puis la cinquième étape en récupérant sa récompense
 // au comptoir du Stand API-ZF ; le Stand API-ZF ne valide donc plus de passage.
 const recordPassage = async ({ passport, occupantId, validatedByUserId = null, minGap = false }, transaction) => {

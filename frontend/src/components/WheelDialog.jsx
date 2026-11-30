@@ -7,11 +7,18 @@ import WheelOfFortune from './WheelOfFortune';
 import { api } from '../lib/api';
 import { publicErrorMessage } from '../lib/public-error';
 
-// Vitesses en degrés par seconde : la roue accélère tant qu'on appuie, puis ralentit jusqu'à la case tirée.
-const START_SPEED = 260;
-const MAX_SPEED = 1100;
-const ACCELERATION = 950;
-const RELEASE_SPEED = 640;
+// Vitesses en degrés par seconde, comme une vraie roue de foire lancée à la main : elle démarre lourdement et prend
+// de la vitesse tant qu'on appuie (jusqu'à ~3,5 tours par seconde), garde son élan une fois lâchée, puis ralentit
+// longuement sous le frottement, l'aiguille claquant de plus en plus fort sur chaque case, et revient d'un poil en
+// arrière quand l'aiguille la retient.
+const START_SPEED = 90;
+const MAX_SPEED = 1260;
+const ACCELERATION = 1500;
+const RELEASE_SPEED = 720;
+// Courbe de ralentissement : vitesse qui décroît comme (1 - p)^(DECAY - 1), longue fin au ralenti.
+const DECAY = 2.6;
+const MIN_STOP = 5.6;
+const SETTLE_MS = 520;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const mod = (value) => ((value % 360) + 360) % 360;
@@ -22,7 +29,7 @@ const vibrate = (pattern) => { if (!reducedMotion()) navigator.vibrate?.(pattern
 // Distance à parcourir pour s'arrêter au centre (à peu près) de la case gagnante, avec un ralentissement d'au moins minDuration.
 const stopDistance = (angle, speed, target, minDuration) => {
   const aligned = mod(target - angle);
-  const minimum = (speed * minDuration) / 3;
+  const minimum = (speed * minDuration) / DECAY;
   return aligned >= minimum ? aligned : aligned + 360 * Math.ceil((minimum - aligned) / 360);
 };
 
@@ -75,9 +82,10 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
     if (crossed !== state.crossed) {
       state.crossed = crossed;
       if (!reducedMotion()) {
+        const kick = Math.max(8, Math.min(30, 34 - state.speed / 40));
         pointerRef.current?.animate(
-          [{ transform: 'translateX(-50%) rotate(0deg)' }, { transform: 'translateX(-50%) rotate(-22deg)' }, { transform: 'translateX(-50%) rotate(0deg)' }],
-          { duration: Math.min(160, Math.max(60, 9000 / Math.max(state.speed, 1))), easing: 'ease-out' },
+          [{ transform: 'translateX(-50%) rotate(0deg)' }, { transform: `translateX(-50%) rotate(-${kick}deg)`, offset: 0.25 }, { transform: `translateX(-50%) rotate(${kick * 0.18}deg)`, offset: 0.7 }, { transform: 'translateX(-50%) rotate(0deg)' }],
+          { duration: Math.min(260, Math.max(70, 12000 / Math.max(state.speed, 1))), easing: 'ease-out' },
         );
       }
       if (state.speed < 700) vibrate(4);
@@ -104,8 +112,9 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
   const startStopping = useCallback((now) => {
     const state = motion.current;
     const speed = Math.max(state.speed, RELEASE_SPEED);
-    const minDuration = reducedMotion() ? 0.9 : 3.2;
-    let distance = (speed * 1.1) / 3;
+    const minDuration = reducedMotion() ? 0.9 : MIN_STOP;
+    let distance = (speed * 1.1) / DECAY;
+    let overshoot = 0;
     const data = state.response?.data;
     if (data) {
       const count = data.segments.length;
@@ -114,8 +123,10 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
       const jitter = (Math.random() - 0.5) * slice * 0.6;
       setSegments(data.segments);
       distance = stopDistance(state.angle, speed, -((index + 0.5) * slice) + jitter, minDuration);
+      // L'aiguille retient la roue : elle dépasse d'un poil la case puis revient en arrière (sans changer de case).
+      if (!reducedMotion()) overshoot = Math.min(4, slice * 0.1);
     }
-    state.stop = { from: state.angle, distance, duration: (3 * distance) / speed, start: now };
+    state.stop = { from: state.angle, distance: distance + overshoot, overshoot, duration: (DECAY * (distance + overshoot)) / speed, start: now };
     state.phase = 'stopping';
   }, []);
 
@@ -125,7 +136,7 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
     state.last = now;
 
     if (state.phase === 'holding') {
-      state.speed = Math.min(MAX_SPEED, state.speed + ACCELERATION * elapsed);
+      state.speed = Math.min(MAX_SPEED, state.speed + ACCELERATION * elapsed * (0.35 + 0.65 * Math.min(1, state.speed / 500)));
       state.angle += state.speed * elapsed;
       if (state.response?.error) startStopping(now);
     } else if (state.phase === 'coasting') {
@@ -134,9 +145,25 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
     }
 
     if (state.phase === 'stopping') {
-      const { from, distance, duration, start } = state.stop;
+      const { from, distance, duration, start, overshoot } = state.stop;
       const progress = Math.min((now - start) / 1000 / duration, 1);
-      state.angle = from + distance * (1 - (1 - progress) ** 3);
+      state.angle = from + distance * (1 - (1 - progress) ** DECAY);
+      state.speed = (distance * DECAY * (1 - progress) ** (DECAY - 1)) / duration;
+      paint();
+      if (progress >= 1) {
+        if (!overshoot) {
+          finish();
+          return;
+        }
+        state.phase = 'settling';
+        state.settle = { from: state.angle, back: overshoot, start: now };
+      }
+    } else if (state.phase === 'settling') {
+      const { from, back, start } = state.settle;
+      const progress = Math.min((now - start) / SETTLE_MS, 1);
+      const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
+      state.angle = from - back * eased;
+      state.speed = 0;
       paint();
       if (progress >= 1) {
         finish();

@@ -5,7 +5,7 @@ const stats = async (request, response) => response.json({
   data: await challengePassageService.stats(request.user),
 });
 
-// QR d'un stand : les deux questions du passage.
+// QR d'un stand : la question du passage.
 const quiz = async (request, response) => response.json({
   data: await challengePassageService.quiz(request.body, publicLanguage(request)),
 });

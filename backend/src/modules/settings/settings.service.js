@@ -86,7 +86,7 @@ const challengeRewardStock = () => Math.max(0, Number(cache.challengeRewardStock
 const wheelSpinsPerPlayer = () => Math.max(1, Number(cache.wheelSpinsPerCode) || 1);
 // Chance de gagner un lot à chaque tour, en %, fixée dans le code seulement (ni réglage ni affichage) : la roue garde
 // ses cases (5 perdantes, 4 lots), le serveur tire d'abord gagné ou perdu avec cette chance, puis la case.
-const WHEEL_WIN_CHANCE = 15;
+const WHEEL_WIN_CHANCE = 20;
 const wheelWinChance = () => WHEEL_WIN_CHANCE;
 
 const b2bSchedule = () => ({

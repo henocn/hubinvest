@@ -8,7 +8,7 @@ const challengePassageController = require('./challenge-passage.controller');
 
 const router = express.Router();
 
-// Le visiteur scanne le QR posé devant un stand : deux questions, puis le passage est validé sans l'occupant.
+// Le visiteur scanne le QR posé devant un stand : une question, puis le passage est validé sans l'occupant.
 router.post('/public/quiz', validate(challengePassageValidation.quiz), asyncHandler(challengePassageController.quiz));
 router.post('/public/answer', validate(challengePassageValidation.answer), asyncHandler(challengePassageController.answer));
 
