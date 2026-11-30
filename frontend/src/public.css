@@ -5239,3 +5239,82 @@ main h1:not(.sr-only)::before {
     display: none;
   }
 }
+
+/* ===== Accueil : signature écrite à la machine, en majuscules, curseur jaune ; bouton « Guichet API-ZF » au
+   contour néon jaune qui tourne et brille ===== */
+.home-hero h1.typed-signature {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.typed-signature .typed-ghost {
+  color: transparent;
+}
+
+.typed-caret {
+  display: inline-block;
+  width: 0;
+  height: 0.95em;
+  margin-right: -3px;
+  border-left: 3px solid #ffcf15;
+  vertical-align: -0.12em;
+  animation: typed-blink 0.8s steps(1) infinite;
+}
+
+@keyframes typed-blink {
+  50% { opacity: 0; }
+}
+
+@property --neon-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.home-hero-guichet {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  animation: neon-glow 2.4s ease-in-out infinite;
+}
+
+/* Anneau de 3 px : un dégradé conique qui tourne, recouvert par le fond rouge du bouton sauf sur le bord. */
+.home-hero-guichet::before,
+.home-hero-guichet::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.home-hero-guichet::before {
+  inset: -3px;
+  background: conic-gradient(from var(--neon-angle), #ffcf15, #fff6c2 8%, #ffcf15 16%, transparent 30%, transparent 50%, #ffcf15 58%, #fff6c2 66%, #ffcf15 74%, transparent 88%);
+  filter: drop-shadow(0 0 5px rgba(255, 207, 21, 0.9));
+  animation: neon-spin 2.6s linear infinite;
+}
+
+.home-hero-guichet::after {
+  inset: 0;
+  background: #d31b34;
+}
+
+.home-hero-guichet:hover::after {
+  background: #b9152b;
+}
+
+@keyframes neon-spin {
+  to { --neon-angle: 360deg; }
+}
+
+@keyframes neon-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 207, 21, 0.35), 0 0 16px rgba(255, 207, 21, 0.15); }
+  50% { box-shadow: 0 0 12px rgba(255, 207, 21, 0.7), 0 0 30px rgba(255, 207, 21, 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typed-caret { display: none; }
+  .home-hero-guichet,
+  .home-hero-guichet::before { animation: none; }
+}
