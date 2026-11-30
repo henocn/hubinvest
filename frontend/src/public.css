@@ -488,89 +488,174 @@
   padding-bottom: clamp(30px, 5vw, 56px);
 }
 
-/* Stand à l'affiche : un bandeau discret, pas une grande carte. */
+/* Stand à l'affiche : une grande carte, photo à gauche (en haut sur téléphone), logo, nom, activité et emplacement sur
+   fond vert pâle, étoile qui rayonne, reflet qui traverse la carte. Contour des cartes de stands. */
 .home-spotlight {
+  position: relative;
+  isolation: isolate;
   min-width: 0;
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px 10px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 0;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  overflow: hidden;
+  border: 2px solid #005b3f;
+  border-radius: 6px;
   color: inherit;
-  background: #fff;
+  background: #e3f2eb;
   text-decoration: none;
-  transition: border-color 120ms ease;
+  box-shadow: 0 12px 26px rgba(0, 91, 63, 0.14);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.home-spotlight:hover {
-  border-color: rgba(21, 108, 83, 0.6);
+.home-spotlight:hover,
+.home-spotlight:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(0, 91, 63, 0.2);
 }
 
-.home-spotlight-thumb {
-  width: 56px;
-  height: 56px;
+.home-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: spotlight-shine 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes spotlight-shine {
+  0%, 62% { transform: translateX(-130%); }
+  88%, 100% { transform: translateX(130%); }
+}
+
+.home-spotlight-photo {
   display: grid;
   place-items: center;
+  min-height: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 0;
-  background: #eef0ee;
+  background: #fff;
 }
 
-.home-spotlight-thumb img {
+.home-spotlight-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: spotlight-zoom 14s ease-in-out infinite alternate;
 }
 
-.home-spotlight-thumb.is-logo {
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
-}
-
-.home-spotlight-thumb.is-logo img {
-  padding: 6px;
+.home-spotlight-photo.is-logo img {
+  padding: 18%;
   object-fit: contain;
+  animation: none;
 }
 
-.home-spotlight-thumb > span {
-  color: var(--green);
+.home-spotlight-photo > span {
+  color: #156c53;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 3rem;
   font-weight: 800;
 }
 
-.home-spotlight-text {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
+@keyframes spotlight-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 
-.home-spotlight-text small {
-  color: var(--green);
-  font-size: 0.78rem;
+.home-spotlight-body {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 18px 56px 18px 20px;
+}
+
+.home-spotlight-star {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+
+.home-spotlight-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spotlight-rays 3.6s linear infinite;
+}
+
+@keyframes spotlight-rays {
+  0% { transform: rotate(0deg) scale(0.9); opacity: 0.6; }
+  50% { transform: rotate(22deg) scale(1.08); opacity: 1; }
+  100% { transform: rotate(45deg) scale(0.9); opacity: 0.6; }
+}
+
+.home-spotlight-brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-spotlight-logo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.home-spotlight-brand strong {
+  min-width: 0;
+  color: #005b3f;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4.6vw, 1.9rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.home-spotlight-activity {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #0f1822;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.home-spotlight-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #156c53;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
-.home-spotlight-text strong {
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (min-width: 601px) {
+  .home-spotlight {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .home-spotlight-photo {
+    aspect-ratio: auto;
+    max-height: 300px;
+  }
 }
 
-.home-spotlight-text span {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.82rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+@media (max-width: 600px) {
+  .home-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.home-spotlight-arrow {
-  color: var(--green);
+  .home-spotlight-photo {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .home-columns {
@@ -5371,4 +5456,55 @@ main h1:not(.sr-only)::before {
   .reward-done-check {
     animation: none;
   }
+}
+
+/* À venir : une bande qui défile d'elle-même et se fait glisser au doigt, une carte à la fois (la suivante dépasse). */
+.upcoming-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 82%);
+  gap: 10px;
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.upcoming-track::-webkit-scrollbar {
+  display: none;
+}
+
+.upcoming-track > li {
+  height: 100%;
+  scroll-snap-align: start;
+}
+
+.upcoming-day {
+  display: block;
+  color: inherit;
+  opacity: 0.92;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.upcoming-day::first-letter {
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-spotlight::after,
+  .home-spotlight-photo img,
+  .home-spotlight-rays {
+    animation: none;
+  }
+}
+
+/* Programme de l’accueil : de l’air entre la carte à l’affiche et le programme du jour. */
+.home-program {
+  display: grid;
+  gap: 22px;
 }
