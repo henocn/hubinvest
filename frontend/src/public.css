@@ -3603,7 +3603,8 @@ main h1:not(.sr-only)::before {
 
 .home-reel-viewport:hover .home-reel-track,
 .home-reel-viewport:focus-within .home-reel-track,
-.home-reel-viewport:active .home-reel-track {
+.home-reel-viewport:active .home-reel-track,
+.home-reel-viewport.is-held .home-reel-track {
   animation-play-state: paused;
 }
 
@@ -3624,10 +3625,16 @@ main h1:not(.sr-only)::before {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.home-reel-track a:hover,
 .home-reel-track a:focus-visible {
   transform: translateY(-4px) rotate(-1deg);
   box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+}
+
+@media (hover: hover) {
+  .home-reel-track a:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+  }
 }
 
 .home-reel-photo {
@@ -5240,8 +5247,8 @@ main h1:not(.sr-only)::before {
   }
 }
 
-/* ===== Accueil : signature écrite à la machine, en majuscules, curseur jaune ; bouton « Guichet API-ZF » au
-   contour néon jaune qui tourne et brille ===== */
+/* ===== Accueil : signature écrite à la machine, en majuscules, curseur jaune. Boutons néon (« Guichet API-ZF »,
+   « Garder contact ») : contour jaune qui tourne et brille ===== */
 .home-hero h1.typed-signature {
   font-weight: 800;
   text-transform: uppercase;
@@ -5271,16 +5278,16 @@ main h1:not(.sr-only)::before {
   initial-value: 0deg;
 }
 
-.home-hero-guichet {
+.neon-button {
   position: relative;
   isolation: isolate;
   border-color: transparent;
   animation: neon-glow 2.4s ease-in-out infinite;
 }
 
-/* Anneau de 3 px : un dégradé conique qui tourne, recouvert par le fond rouge du bouton sauf sur le bord. */
-.home-hero-guichet::before,
-.home-hero-guichet::after {
+/* Anneau de 3 px : un dégradé conique qui tourne, recouvert par le fond du bouton sauf sur le bord. */
+.neon-button::before,
+.neon-button::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -5288,20 +5295,16 @@ main h1:not(.sr-only)::before {
   pointer-events: none;
 }
 
-.home-hero-guichet::before {
+.neon-button::before {
   inset: -3px;
   background: conic-gradient(from var(--neon-angle), #ffcf15, #fff6c2 8%, #ffcf15 16%, transparent 30%, transparent 50%, #ffcf15 58%, #fff6c2 66%, #ffcf15 74%, transparent 88%);
   filter: drop-shadow(0 0 5px rgba(255, 207, 21, 0.9));
   animation: neon-spin 2.6s linear infinite;
 }
 
-.home-hero-guichet::after {
+.neon-button::after {
   inset: 0;
-  background: #d31b34;
-}
-
-.home-hero-guichet:hover::after {
-  background: #b9152b;
+  background: inherit;
 }
 
 @keyframes neon-spin {
@@ -5315,6 +5318,6 @@ main h1:not(.sr-only)::before {
 
 @media (prefers-reduced-motion: reduce) {
   .typed-caret { display: none; }
-  .home-hero-guichet,
-  .home-hero-guichet::before { animation: none; }
+  .neon-button,
+  .neon-button::before { animation: none; }
 }

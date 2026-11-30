@@ -132,7 +132,7 @@ function HomeHero({ data, formats, now }) {
         </div>
         <nav className="home-hero-actions" aria-label={t('home.actions')}>
           {/* Un seul bouton : la page des guichets propose le rendez-vous ou le rappel. */}
-          <Link className="button button-primary home-hero-guichet" to="/guichets"><BriefcaseBusiness size={18} aria-hidden="true" />{t('home.guichet')}</Link>
+          <Link className="button button-primary home-hero-guichet neon-button" to="/guichets"><BriefcaseBusiness size={18} aria-hidden="true" />{t('home.guichet')}</Link>
         </nav>
         {featured && (
           <div className={`home-hero-now${live ? ' is-live' : ''}`}>

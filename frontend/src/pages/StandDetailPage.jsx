@@ -48,7 +48,7 @@ export default function StandDetailPage({ slug }) {
     <main className="public-container public-detail">
       <div className="stand-detail-bar">
         <Link className="public-back" to="/stands"><ArrowLeft size={18} /> {t('stands.all')}</Link>
-        {stand && settings.contactRequestsOpen && <button className="button button-primary" type="button" onClick={() => setContacting(true)}><MessageSquare size={18} aria-hidden="true" />{t('contact.title')}</button>}
+        {stand && settings.contactRequestsOpen && <button className="button button-primary neon-button" type="button" onClick={() => setContacting(true)}><MessageSquare size={18} aria-hidden="true" />{t('contact.title')}</button>}
       </div>
       {loading && <p className="public-message">{t('stands.loadingOne')}</p>}
       {error && <p className="public-message is-error">{error}</p>}
@@ -99,7 +99,7 @@ export default function StandDetailPage({ slug }) {
         </article>
       )}
       {stand && (settings.contactRequestsOpen
-        ? <div className="stand-contact-end"><button className="button button-primary" type="button" onClick={() => setContacting(true)}><MessageSquare size={18} aria-hidden="true" />{t('contact.title')}</button></div>
+        ? <div className="stand-contact-end"><button className="button button-primary neon-button" type="button" onClick={() => setContacting(true)}><MessageSquare size={18} aria-hidden="true" />{t('contact.title')}</button></div>
         : <p className="public-message is-closed">{t('closed.contact')}</p>)}
       {contacting && stand && <ContactRequestForm stand={stand} onClose={() => setContacting(false)} />}
     </main>
