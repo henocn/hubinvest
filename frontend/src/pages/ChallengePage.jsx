@@ -27,12 +27,18 @@ export default function ChallengePage({ token, openWheel = false }) {
   const [wheelOpen, setWheelOpen] = useState(false);
   // Lecteur de QR : « stand » (affiche devant un stand) ou « desk » (comptoir des récompenses du Stand API-ZF).
   const [scanner, setScanner] = useState(null);
+  // Jeu dont on vient récupérer le cadeau au comptoir : « defi » (récompense du Défi) ou « roue » (lot de la roue).
+  const [claimFor, setClaimFor] = useState('');
+  const claim = (game) => { setClaimFor(game); setScanner('desk'); };
   const [rulesOpen, setRulesOpen] = useState(false);
   const wantsWheel = useRef(openWheel);
   const settings = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
-  const scanned = useCallback((path) => { setScanner(null); navigate(path); }, [navigate]);
+  const scanned = useCallback((path) => {
+    setScanner(null);
+    navigate(path.startsWith('/recuperer/') && claimFor ? `${path}?pour=${claimFor}` : path);
+  }, [claimFor, navigate]);
 
   useEffect(() => {
     if (!personalToken || passport) return undefined;
@@ -164,8 +170,8 @@ export default function ChallengePage({ token, openWheel = false }) {
             action={hasPassport && (passport.status === 'redeemed'
               ? <p className="play-done"><Check size={18} aria-hidden="true" />{t('play.rewardDone')}</p>
               : passport.status === 'completed'
-                ? <button className="button button-primary play-claim" type="button" onClick={() => setScanner('desk')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
-                : <button className="button button-primary play-scan" type="button" onClick={() => setScanner('stand')}><QrCode size={18} />{t('play.routeAction')}</button>)}
+                ? <button className="button button-primary play-claim" type="button" onClick={() => claim('defi')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
+                : <button className="button button-primary play-scan" type="button" onClick={() => { setClaimFor(''); setScanner('stand'); }}><QrCode size={18} />{t('play.routeAction')}</button>)}
           />
           <PlayCard
             tone="wheel"
@@ -173,7 +179,7 @@ export default function ChallengePage({ token, openWheel = false }) {
             badge={t('play.bonus')}
             title={t('wheel.title')}
             action={hasPassport && (passport.prizes?.some((prize) => !prize.claimed)
-              ? <button className="button button-primary play-claim" type="button" onClick={() => setScanner('desk')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
+              ? <button className="button button-primary play-claim" type="button" onClick={() => claim('roue')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
               : settings.wheelOpen
                 ? <button className="button button-secondary" type="button" onClick={() => setWheelOpen(true)}><Disc3 size={18} />{t('play.wheelAction')}</button>
                 : <p className="play-closed">{t('closed.wheel')}</p>)}
@@ -193,7 +199,7 @@ export default function ChallengePage({ token, openWheel = false }) {
           onClose={() => setScanner(null)}
         />
       )}
-      {wheelOpen && hasPassport && <WheelDialog player={personalToken} onClose={closeWheel} onPlayerLost={playerLost} onClaim={() => { closeWheel(); setScanner('desk'); }} />}
+      {wheelOpen && hasPassport && <WheelDialog player={personalToken} onClose={closeWheel} onPlayerLost={playerLost} onClaim={() => { closeWheel(); claim('roue'); }} />}
     </main>
   );
 }

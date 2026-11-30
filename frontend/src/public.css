@@ -4954,3 +4954,288 @@ main h1:not(.sr-only)::before {
     animation: none;
   }
 }
+
+/* ===== Comptoir des récompenses : écran de fête après le scan (rayons qui tournent, pluie de confettis, cadeau qui
+   saute, nom du joueur, son cadeau, compte à rebours de dix minutes, gros bouton « Récupérer ») ===== */
+.reward-page.is-ready {
+  isolation: isolate;
+  gap: 0;
+  background: radial-gradient(circle at 50% 30%, #1f8a6a 0%, #156c53 38%, #005b3f 100%);
+}
+
+.reward-rays {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  z-index: -1;
+  width: 190vmax;
+  height: 190vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(rgba(255, 207, 21, 0.13) 0deg 9deg, transparent 9deg 24deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  animation: reward-rays 26s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes reward-rays {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.confetti-rain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-rain span {
+  position: absolute;
+  top: -20px;
+  animation: confetti-fall var(--fall, 4s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate(0, -20px) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--sway, 0), 50vh) rotate(calc(var(--spin, 360deg) / 2)); }
+  100% { transform: translate(0, 105vh) rotate(var(--spin, 360deg)); opacity: 0.9; }
+}
+
+.reward-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 420px);
+}
+
+.reward-art {
+  width: clamp(110px, 34vw, 150px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
+  animation: reward-box 900ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both, reward-bounce 1.8s ease-in-out 900ms infinite;
+}
+
+.reward-art g,
+.reward-art path {
+  transform-box: fill-box;
+}
+
+.reward-art .art-lid {
+  transform-origin: 50% 100%;
+  animation: reward-lid 1.8s ease-in-out 900ms infinite;
+}
+
+.reward-art .art-twinkle {
+  transform-origin: center;
+  animation: reward-twinkle 1.4s ease-in-out infinite;
+}
+
+.reward-art .art-twinkle + .art-twinkle {
+  animation-delay: 0.7s;
+}
+
+@keyframes reward-bounce {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-10px) rotate(-3deg); }
+  60% { transform: translateY(0) rotate(2deg); }
+}
+
+@keyframes reward-lid {
+  0%, 30%, 100% { transform: none; }
+  45% { transform: translateY(-12px) rotate(-8deg); }
+  60% { transform: translateY(-4px) rotate(5deg); }
+  75% { transform: none; }
+}
+
+@keyframes reward-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+
+.reward-page .reward-kicker {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.reward-page h1.reward-person {
+  color: #ffcf15;
+  font-size: clamp(2.1rem, 10vw, 3.4rem);
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  animation: reward-name-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.5) 200ms both;
+}
+
+@keyframes reward-name-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+.reward-gift {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 16px 14px;
+  border: 3px dashed #ffcf15;
+  border-radius: 8px;
+  color: #0f1822;
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+  transform: rotate(-1.5deg);
+  animation: reward-name-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.5) 450ms both;
+}
+
+.reward-gift small {
+  color: #156c53;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.reward-gift strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 6.5vw, 1.9rem);
+  line-height: 1.15;
+}
+
+.reward-gift span {
+  color: #156c53;
+  font-weight: 700;
+}
+
+.reward-countdown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-top: 10px;
+}
+
+.reward-countdown svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.reward-countdown-track {
+  fill: rgba(0, 0, 0, 0.18);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 9;
+}
+
+.reward-countdown-bar {
+  fill: none;
+  stroke: #ffcf15;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear, stroke 300ms ease;
+}
+
+.reward-countdown-time {
+  position: relative;
+  margin-top: -10px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.reward-countdown small {
+  position: absolute;
+  bottom: 38px;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.reward-countdown.is-last .reward-countdown-bar { stroke: #ff5d73; }
+.reward-countdown.is-last .reward-countdown-time { color: #ffd0d6; animation: reward-hurry 1s ease-in-out infinite; }
+
+@keyframes reward-hurry {
+  50% { transform: scale(1.08); }
+}
+
+.button.reward-collect {
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 10px;
+  border: 3px solid #0f1822;
+  color: #0f1822;
+  background: #ffcf15;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #0f1822;
+  animation: reward-collect-pulse 1.6s ease-in-out infinite;
+}
+
+.button.reward-collect:hover {
+  background: #ffd94a;
+}
+
+.button.reward-collect:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0f1822;
+}
+
+.reward-collect-box {
+  animation: play-claim-box 1.4s ease-in-out infinite;
+}
+
+@keyframes reward-collect-pulse {
+  0%, 100% { box-shadow: 0 6px 0 #0f1822, 0 0 0 0 rgba(255, 207, 21, 0.55); }
+  60% { box-shadow: 0 6px 0 #0f1822, 0 0 0 14px rgba(255, 207, 21, 0); }
+}
+
+.reward-page .reward-hint {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.reward-page.is-claimed .confetti-rain {
+  z-index: 0;
+}
+
+.reward-page.is-claimed > :not(.confetti-rain):not(.confetti) {
+  position: relative;
+  z-index: 1;
+}
+
+.reward-page.is-expired {
+  background: #0f1822;
+}
+
+.reward-page.is-expired .reward-box {
+  color: #ffcf15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-rays,
+  .confetti-rain,
+  .reward-art,
+  .reward-art *,
+  .reward-person,
+  .reward-gift,
+  .reward-collect,
+  .reward-collect-box,
+  .reward-countdown-time {
+    animation: none !important;
+  }
+
+  .confetti-rain {
+    display: none;
+  }
+}

@@ -20,6 +20,7 @@ const errorKeys = {
   CHALLENGE_ALREADY_COMPLETED: 'passage.status.completed',
   REWARD_QR_INVALID: 'reward.errors.qr',
   REWARD_OUT_OF_STOCK: 'reward.errors.stock',
+  REWARD_CLAIM_EXPIRED: 'reward.errors.expired',
   CHALLENGE_PLAYER_REQUIRED: 'play.identifyFirst',
   WHEEL_DAILY_LIMIT: 'wheel.errors.dailyLimit',
   LIVE_NOT_OPEN: 'live.notOpen',

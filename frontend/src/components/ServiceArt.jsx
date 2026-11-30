@@ -291,6 +291,42 @@ export function RouteArt() {
   );
 }
 
+// Comptoir des récompenses : un grand cadeau dont le couvercle saute (lot de la roue)…
+export function GiftArt() {
+  return (
+    <svg className="reward-art is-gift" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <ellipse cx="60" cy="112" rx="34" ry="5" fill={INK} opacity="0.25" />
+      <path className="art-twinkle" d="M18 30l2.6 6.4L27 39l-6.4 2.6L18 48l-2.6-6.4L9 39l6.4-2.6z" fill={Y} />
+      <path className="art-twinkle" d="M101 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" />
+      <rect x="22" y="56" width="76" height="52" rx="4" fill={R} stroke={INK} strokeWidth="4" />
+      <rect x="52" y="56" width="16" height="52" fill={Y} stroke={INK} strokeWidth="4" />
+      <g className="art-lid">
+        <path d="M60 38c-6-14-26-14-22-3 2 6 14 6 22 3zM60 38c6-14 26-14 22-3-2 6-14 6-22 3z" fill={Y} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+        <rect x="16" y="38" width="88" height="20" rx="4" fill={R} stroke={INK} strokeWidth="4" />
+        <rect x="52" y="38" width="16" height="20" fill={Y} stroke={INK} strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+// … ou une coupe (récompense du Défi, qui n'est pas précisée).
+export function TrophyArt() {
+  return (
+    <svg className="reward-art is-trophy" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <ellipse cx="60" cy="113" rx="32" ry="5" fill={INK} opacity="0.25" />
+      <path className="art-twinkle" d="M16 28l2.6 6.4L25 37l-6.4 2.6L16 46l-2.6-6.4L7 37l6.4-2.6z" fill="#fff" />
+      <path className="art-twinkle" d="M103 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill={Y} />
+      <path d="M34 24H18c0 18 8 28 22 30M86 24h16c0 18-8 28-22 30" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M32 14h56v22c0 18-12 32-28 32S32 54 32 36z" fill={Y} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M44 22v14c0 8 4 14 10 18" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+      <rect x="53" y="68" width="14" height="16" fill={Y} stroke={INK} strokeWidth="4" />
+      <rect x="38" y="84" width="44" height="20" rx="3" fill={GD} stroke={INK} strokeWidth="4" />
+      <rect x="47" y="90" width="26" height="7" rx="1.5" fill={Y} />
+      <path d="M60 26l3.2 6.6 7.2 1-5.2 5 1.3 7.2L60 42.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill={R} />
+    </svg>
+  );
+}
+
 // Roue des opportunités : la petite roue (passée en enfant) qui tourne, son aiguille et un cadeau qui sautille.
 export function WheelArt({ children }) {
   return (

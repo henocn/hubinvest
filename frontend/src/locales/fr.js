@@ -283,6 +283,17 @@ export default {
   },
   reward: {
     loading: "Un instant…",
+    congrats: "Félicitations",
+    yourGift: "Votre cadeau",
+    yourGifts: "Vos cadeaux",
+    toCollect: "pour récupérer",
+    timeLeft: "Il reste {{time}} pour récupérer votre cadeau",
+    collect: "Récupérer",
+    collecting: "Un instant…",
+    collectHint: "Touchez « Récupérer » devant l’équipe du stand.",
+    expired: "Temps écoulé",
+    expiredText: "Scannez à nouveau le QR du comptoir pour récupérer votre cadeau.",
+    back: "Retour aux jeux",
     claimed: "Récupéré !",
     challengeReward: "La récompense du Défi",
     wheelPrize: "Lot de la roue : {{label}}",
@@ -294,6 +305,7 @@ export default {
     errors: {
       qr: "Ce QR code n’est pas celui du comptoir des récompenses.",
       stock: "Il ne reste plus de récompense en stock. Merci d’avoir joué !",
+      expired: "Le temps est écoulé : scannez à nouveau le QR du comptoir.",
     },
   },
   rules: {

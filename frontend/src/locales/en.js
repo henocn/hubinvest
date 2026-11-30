@@ -283,6 +283,17 @@ export default {
   },
   reward: {
     loading: "One moment…",
+    congrats: "Congratulations",
+    yourGift: "Your gift",
+    yourGifts: "Your gifts",
+    toCollect: "to collect",
+    timeLeft: "{{time}} left to collect your gift",
+    collect: "Collect",
+    collecting: "One moment…",
+    collectHint: "Tap “Collect” in front of the stand team.",
+    expired: "Time is up",
+    expiredText: "Scan the counter QR code again to collect your gift.",
+    back: "Back to the games",
     claimed: "Collected!",
     challengeReward: "The Challenge reward",
     wheelPrize: "Wheel prize: {{label}}",
@@ -294,6 +305,7 @@ export default {
     errors: {
       qr: "This QR code is not the reward counter one.",
       stock: "No rewards left in stock. Thanks for playing!",
+      expired: "Time is up: scan the counter QR code again.",
     },
   },
   rules: {

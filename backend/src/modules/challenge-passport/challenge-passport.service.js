@@ -8,7 +8,7 @@ const challengePassportRepository = require('./challenge-passport.repository');
 const { events: realtime } = require('../realtime/realtime.service');
 const settingsService = require('../settings/settings.service');
 const { INDUSTRY_STEPS } = require('../../shared/challenge-steps');
-const { verifyDesk } = require('../../shared/passage-sign');
+const { verifyDesk, sealTicket, openTicket } = require('../../shared/passage-sign');
 const wheelRepository = require('../wheel/wheel.repository');
 
 const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -156,45 +156,72 @@ const redeemByCode = (user, code) => redeemAndPublish(async (transaction) => {
   return redeemPassport(user, passport, transaction);
 });
 
-// Comptoir du Stand API-ZF : le joueur touche « Récupérer » et scanne le QR du comptoir. Tout ce qui lui revient est
-// marqué récupéré d'un coup, sans que l'équipe tape quoi que ce soit : la récompense du Défi (ses 4 stands trouvés,
-// cinquième étape) et les lots gagnés à la roue. Son téléphone affiche alors un écran vivant (heure qui défile) que
-// l'équipe regarde avant de donner : une capture d'écran ou un second scan ne trompent pas.
-const claim = async ({ player, sig }) => {
+// Comptoir du Stand API-ZF : le joueur touche « Récupérer » sur la carte d'un jeu et scanne le QR du comptoir. Son
+// écran montre son nom, son cadeau et dix minutes de compte à rebours ; il touche « Récupérer » devant l'équipe, et
+// la récompense du Défi (4 stands trouvés, cinquième étape) ou ses lots de roue sont alors marqués récupérés, sans que
+// l'équipe tape quoi que ce soit. L'écran vert vivant (heure qui défile) que l'équipe regarde ne se rejoue pas.
+// Ce qui revient au joueur au comptoir, sans rien écrire : la récompense du Défi (kind « reward »), ses lots de roue pas
+// encore récupérés (« prize »), ou les deux (« all », QR scanné hors de l'application). Rien à remettre : l'erreur dit pourquoi.
+const CLAIM_KINDS = ['all', 'reward', 'prize'];
+const CLAIM_WINDOW = 10 * 60_000;
+
+const owed = async (passport, kind, transaction) => {
+  const items = [];
+  let rewardOutOfStock = false;
+  if (kind !== 'prize' && passport.status === 'completed') {
+    const stock = settingsService.challengeRewardStock();
+    if (stock && (await challengePassportRepository.countRedeemed(transaction)) >= stock) rewardOutOfStock = true;
+    else items.push({ kind: 'reward' });
+  }
+  const prizes = kind === 'reward' ? [] : await wheelRepository.findPassportPrizes(passport.id, transaction);
+  const open = prizes.filter((play) => !play.claimedAt);
+  open.forEach((play) => items.push({ kind: 'prize', label: play.resultLabel }));
+
+  if (!items.length) {
+    if (rewardOutOfStock) throw new AppError(409, 'REWARD_OUT_OF_STOCK', 'Il ne reste plus de récompense en stock.');
+    const times = [kind === 'prize' ? null : passport.redeemedAt, ...prizes.map((play) => play.claimedAt)].filter(Boolean).map((value) => new Date(value).getTime());
+    if (times.length) {
+      const error = new AppError(409, 'REWARD_ALREADY_REDEEMED', 'Tout a déjà été récupéré.');
+      error.details = { redeemedAt: new Date(Math.max(...times)), displayName: passport.displayName };
+      throw error;
+    }
+    throw new AppError(409, 'CHALLENGE_NOT_COMPLETED', 'Rien à récupérer pour le moment.');
+  }
+  return { items, open, rewardOutOfStock };
+};
+
+const claimExpired = () => new AppError(410, 'REWARD_CLAIM_EXPIRED', 'Le temps est écoulé : scannez à nouveau le QR du comptoir.');
+
+// Scan du QR du comptoir : rien n'est encore marqué récupéré. Le joueur voit son nom, ce qui lui revient et dix minutes
+// de compte à rebours ; le ticket signé l'autorise à toucher « Récupérer » pendant ces dix minutes.
+const claimPreview = async ({ player, sig, kind = 'all' }) => {
   if (!verifyDesk(sig)) throw new AppError(404, 'REWARD_QR_INVALID', 'Ce QR code n’est pas celui du comptoir des récompenses.');
+  return sequelize.transaction(async (transaction) => {
+    const passport = await challengePassportRepository.findByTokenForUpdate(player, transaction);
+    if (!passport) throw new AppError(422, 'CHALLENGE_PLAYER_REQUIRED', 'Identifiez-vous avant de jouer.');
+    const { items } = await owed(passport, kind, transaction);
+    const expiresAt = new Date(Date.now() + CLAIM_WINDOW);
+    return { displayName: passport.displayName, items, expiresAt, ticket: sealTicket({ c: passport.id, k: kind, e: expiresAt.getTime() }) };
+  });
+};
+
+// « Récupérer » touché devant l'équipe, dans les dix minutes du scan : la récompense et les lots sont marqués récupérés.
+const claim = async ({ player, sig, ticket }) => {
+  if (!verifyDesk(sig)) throw new AppError(404, 'REWARD_QR_INVALID', 'Ce QR code n’est pas celui du comptoir des récompenses.');
+  const data = openTicket(ticket);
+  if (!data?.c || !CLAIM_KINDS.includes(data.k) || !(Number(data.e) > Date.now())) throw claimExpired();
   let passportId = null;
   const outcome = await sequelize.transaction(async (transaction) => {
     const passport = await challengePassportRepository.findByTokenForUpdate(player, transaction);
     if (!passport) throw new AppError(422, 'CHALLENGE_PLAYER_REQUIRED', 'Identifiez-vous avant de jouer.');
+    if (data.c !== passport.id) throw claimExpired();
     passportId = passport.id;
     const now = new Date();
-    const items = [];
-    let rewardOutOfStock = false;
-
-    if (passport.status === 'completed') {
-      const stock = settingsService.challengeRewardStock();
-      if (stock && (await challengePassportRepository.countRedeemed(transaction)) >= stock) rewardOutOfStock = true;
-      else {
-        await challengePassportRepository.update(passport, { status: 'redeemed', redeemedAt: now, redeemedByUserId: null }, transaction);
-        items.push({ kind: 'reward' });
-      }
+    const { items, open, rewardOutOfStock } = await owed(passport, data.k, transaction);
+    if (items.some((item) => item.kind === 'reward')) {
+      await challengePassportRepository.update(passport, { status: 'redeemed', redeemedAt: now, redeemedByUserId: null }, transaction);
     }
-    const prizes = await wheelRepository.findPassportPrizes(passport.id, transaction);
-    for (const play of prizes.filter((item) => !item.claimedAt)) {
-      await wheelRepository.updatePlay(play, { claimedAt: now, claimedByUserId: null }, transaction);
-      items.push({ kind: 'prize', label: play.resultLabel });
-    }
-
-    if (!items.length) {
-      if (rewardOutOfStock) throw new AppError(409, 'REWARD_OUT_OF_STOCK', 'Il ne reste plus de récompense en stock.');
-      const times = [passport.redeemedAt, ...prizes.map((play) => play.claimedAt)].filter(Boolean).map((value) => new Date(value).getTime());
-      if (times.length) {
-        const error = new AppError(409, 'REWARD_ALREADY_REDEEMED', 'Tout a déjà été récupéré.');
-        error.details = { redeemedAt: new Date(Math.max(...times)), displayName: passport.displayName };
-        throw error;
-      }
-      throw new AppError(409, 'CHALLENGE_NOT_COMPLETED', 'Rien à récupérer pour le moment.');
-    }
+    for (const play of open) await wheelRepository.updatePlay(play, { claimedAt: now, claimedByUserId: null }, transaction);
     return { displayName: passport.displayName, items, rewardOutOfStock };
   });
 
@@ -221,4 +248,4 @@ const remove = async (id) => {
   realtime.challengeChanged({ passportId: id, occupantIds });
 };
 
-module.exports = { createPublic, getPublic, list, listRewards, getByCode, redeem, redeemByCode, claim, publicPayload, search, remove };
+module.exports = { createPublic, getPublic, list, listRewards, getByCode, redeem, redeemByCode, claim, claimPreview, publicPayload, search, remove };
