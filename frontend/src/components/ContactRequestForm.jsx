@@ -19,13 +19,13 @@ const newRequestId = () => {
 // Quand recontacter le visiteur : sa réponse donne la classe du contact (A rapidement, B plus tard, C opportunités API-ZF).
 const WHEN = [['A', 'contact.whenSoon'], ['B', 'contact.whenLater'], ['C', 'contact.whenInfo']];
 
-// « Prendre contact » avec un stand, en deux temps pour ne pas décourager : d'abord nom, téléphone, e-mail et demande ;
+// « Garder contact » avec un stand, en deux temps pour ne pas décourager : d'abord nom, téléphone et e-mail ;
 // après « Continuer », quand être recontacté et l'entreprise (facultatifs), puis l'envoi.
 export default function ContactRequestForm({ stand, onClose }) {
   const { t } = useTranslation();
   const requestId = useRef(null);
   if (!requestId.current) requestId.current = newRequestId();
-  const [form, setForm] = useState({ fullName: '', phone: '', email: '', need: '', qualification: '', company: '' });
+  const [form, setForm] = useState({ fullName: '', phone: '', email: '', qualification: '', company: '' });
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +51,6 @@ export default function ContactRequestForm({ stand, onClose }) {
         fullName: form.fullName,
         phone: toInternationalPhone(form.phone),
         email: form.email.trim(),
-        need: form.need,
         company: form.company.trim(),
         qualification: form.qualification || null,
         consentOccupant: true,
@@ -75,7 +74,6 @@ export default function ContactRequestForm({ stand, onClose }) {
             <PhoneField label={t('contact.phone')} value={form.phone} onChange={(phone) => field('phone', phone)} showError={submitted} />
             <label>{t('fields.email')}<input type="email" value={form.email} onChange={(event) => field('email', event.target.value)} maxLength={180} autoComplete="email" required /></label>
           </div>
-          <label>{t('contact.request')} <span className="request-optional">{t('common.optional')}</span><textarea value={form.need} onChange={(event) => field('need', event.target.value)} rows={3} maxLength={4000} /></label>
           <button className="button button-primary" type="submit">{t('common.continue')}</button>
         </form>
       ) : (

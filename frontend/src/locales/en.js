@@ -54,7 +54,6 @@ export default {
     noToday: "Nothing is scheduled today.",
     empty: "The Hub programme will be published soon. In the meantime, discover the stands.",
     exploreStands: "Explore the stands",
-    standsReel: "The {{count}} Hub stands",
     playTitle: "Play and win at the Hub",
     playText: "Take the stands Challenge and spin the Wheel of opportunities: prizes are waiting for you at the API-ZF Stand.",
     now: "Happening now",
@@ -221,6 +220,8 @@ export default {
   },
   play: {
     title: "Two games, prizes to win",
+    featured: "The main game",
+    bonus: "Bonus",
     welcome: "Good luck, {{name}}",
     identify: "Sign in to play",
     identifyTitle: "Sign in",
@@ -282,6 +283,17 @@ export default {
   },
   reward: {
     loading: "One moment…",
+    congrats: "Congratulations",
+    yourGift: "Your gift",
+    yourGifts: "Your gifts",
+    toCollect: "to collect",
+    timeLeft: "{{time}} left to collect your gift",
+    collect: "Collect",
+    collecting: "One moment…",
+    collectHint: "Tap “Collect” in front of the stand team.",
+    expired: "Time is up",
+    expiredText: "Scan the counter QR code again to collect your gift.",
+    back: "Back to the games",
     claimed: "Collected!",
     challengeReward: "The Challenge reward",
     wheelPrize: "Wheel prize: {{label}}",
@@ -293,6 +305,7 @@ export default {
     errors: {
       qr: "This QR code is not the reward counter one.",
       stock: "No rewards left in stock. Thanks for playing!",
+      expired: "Time is up: scan the counter QR code again.",
     },
   },
   rules: {

@@ -734,21 +734,41 @@ test('récompense : le joueur qui a ses 4 stands la récupère au QR du comptoir
   context.mock.method(wheelRepository, 'findPassportPrizes', async () => prizes);
   context.mock.method(wheelRepository, 'updatePlay', async (play, values) => Object.assign(play, values));
 
-  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig: 'faux' }), (error) => error.code === 'REWARD_QR_INVALID');
-  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig: deskSignature() }), (error) => error.code === 'CHALLENGE_NOT_COMPLETED');
+  const sig = deskSignature();
+  await assert.rejects(challengePassportService.claimPreview({ player: PLAYER, sig: 'faux' }), (error) => error.code === 'REWARD_QR_INVALID');
+  await assert.rejects(challengePassportService.claimPreview({ player: PLAYER, sig }), (error) => error.code === 'CHALLENGE_NOT_COMPLETED');
 
-  // Un lot gagné à la roue se récupère au même comptoir, même sans avoir fini le Défi.
+  // Le scan ne marque rien : il montre le lot et donne dix minutes pour toucher « Récupérer ».
   prizes.push({ id: 'play-1', resultLabel: 'Casquette', claimedAt: null });
-  assert.deepEqual((await challengePassportService.claim({ player: PLAYER, sig: deskSignature() })).items, [{ kind: 'prize', label: 'Casquette' }]);
+  const preview = await challengePassportService.claimPreview({ player: PLAYER, sig, kind: 'prize' });
+  assert.deepEqual(preview.items, [{ kind: 'prize', label: 'Casquette' }]);
+  assert.equal(prizes[0].claimedAt, null);
+  const minutes = (new Date(preview.expiresAt).getTime() - Date.now()) / 60_000;
+  assert.ok(minutes > 9.9 && minutes <= 10);
+
+  // Sans ticket valable (absent, falsifié, expiré), rien n'est récupéré.
+  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig, ticket: 'x.y' }), (error) => error.code === 'REWARD_CLAIM_EXPIRED');
+  const { sealTicket } = require('../src/shared/passage-sign');
+  const late = sealTicket({ c: 'passport-r', k: 'prize', e: Date.now() - 1000 });
+  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig, ticket: late }), (error) => error.code === 'REWARD_CLAIM_EXPIRED');
+  assert.equal(prizes[0].claimedAt, null);
+
+  assert.deepEqual((await challengePassportService.claim({ player: PLAYER, sig, ticket: preview.ticket })).items, [{ kind: 'prize', label: 'Casquette' }]);
   assert.ok(prizes[0].claimedAt instanceof Date);
   assert.equal(prizes[0].claimedByUserId, null);
 
+  // La récompense du Défi se récupère à part : le lot déjà récupéré n'est pas compté deux fois.
   passport.status = 'completed';
-  const claimed = await challengePassportService.claim({ player: PLAYER, sig: deskSignature() });
+  const rewardPreview = await challengePassportService.claimPreview({ player: PLAYER, sig, kind: 'reward' });
+  assert.deepEqual(rewardPreview.items, [{ kind: 'reward' }]);
+  const claimed = await challengePassportService.claim({ player: PLAYER, sig, ticket: rewardPreview.ticket });
   assert.deepEqual(claimed.items, [{ kind: 'reward' }]);
   assert.equal(passport.status, 'redeemed');
   assert.equal(passport.redeemedByUserId, null);
-  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig: deskSignature() }), (error) => error.code === 'REWARD_ALREADY_REDEEMED' && Boolean(error.details.redeemedAt));
+  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig, ticket: rewardPreview.ticket }), (error) => error.code === 'REWARD_ALREADY_REDEEMED' && Boolean(error.details.redeemedAt));
+  // Le ticket d'un autre joueur ne sert pas.
+  const other = sealTicket({ c: 'passport-autre', k: 'all', e: Date.now() + 60_000 });
+  await assert.rejects(challengePassportService.claim({ player: PLAYER, sig, ticket: other }), (error) => error.code === 'REWARD_CLAIM_EXPIRED');
 });
 
 test('la remise d’une récompense respecte le stock suivi', async (context) => {

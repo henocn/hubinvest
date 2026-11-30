@@ -27,10 +27,17 @@ const rewardCodeParams = Joi.object({
   code: Joi.string().trim().uppercase().pattern(/^(?:[A-HJ-NP-Z2-9]{6}|[A-HJ-NP-Z2-9]{8})$/).required(),
 });
 
-// Récompense récupérée au comptoir : le joueur et la signature du QR du comptoir.
+// Comptoir des récompenses : le scan (joueur, signature du QR, jeu concerné), puis « Récupérer » avec le ticket du scan.
+const claimPreview = Joi.object({
+  player: Joi.string().hex().length(64).required(),
+  sig: Joi.string().trim().max(40).required(),
+  kind: Joi.string().valid('all', 'reward', 'prize').default('all'),
+});
+
 const claim = Joi.object({
   player: Joi.string().hex().length(64).required(),
   sig: Joi.string().trim().max(40).required(),
+  ticket: Joi.string().trim().max(600).required(),
 });
 
-module.exports = { claim, tokenParams, idParams, createPublic, rewardCode, rewardCodeParams, searchQuery };
+module.exports = { claim, claimPreview, tokenParams, idParams, createPublic, rewardCode, rewardCodeParams, searchQuery };

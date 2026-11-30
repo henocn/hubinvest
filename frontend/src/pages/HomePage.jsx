@@ -34,11 +34,14 @@ function useHubFormats(language) {
   };
 }
 
-// Indique si un élément du programme est terminé, en cours ou à venir.
+// Indique si un élément du programme est terminé, en cours ou à venir. Sans heure de fin, il dure 45 minutes, comme
+// dans « Aujourd'hui au Hub » (sinon il passait pour terminé dès son début et le bouton « Poser une question » manquait).
+const DEFAULT_DURATION = 45 * 60_000;
 function eventState(event, now) {
-  if (now < new Date(event.startsAt).getTime()) return 'next';
-  if (event.endsAt && now < new Date(event.endsAt).getTime()) return 'live';
-  return 'done';
+  const start = new Date(event.startsAt).getTime();
+  if (now < start) return 'next';
+  const end = event.endsAt ? new Date(event.endsAt).getTime() : start + DEFAULT_DURATION;
+  return now < end ? 'live' : 'done';
 }
 
 // Questions ouvertes pendant un direct (Studio, prise de parole, temps fort), comme côté serveur :
@@ -50,6 +53,50 @@ const acceptsQuestions = (event, now) => {
   const end = event.endsAt ? new Date(event.endsAt).getTime() + 10 * 60_000 : start + 2 * 60 * 60_000;
   return now >= start && now <= end;
 };
+
+// Signature écrite à la machine, en majuscules et en boucle : écrite lettre par lettre en 2 s, affichée 6 s, effacée
+// en 1 s, puis réécrite. Le reste de la phrase est là mais invisible, pour que le bandeau ne change jamais de hauteur. Les lecteurs
+// d'écran lisent la phrase entière ; si l'appareil limite les animations, elle reste simplement affichée.
+const TYPE_MS = 2000;
+const HOLD_MS = 6000;
+const ERASE_MS = 1000;
+const GAP_MS = 500;
+function TypedSignature({ lead, rest }) {
+  const text = `${lead} ${rest}`;
+  const [count, setCount] = useState(text.length);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const cycle = TYPE_MS + HOLD_MS + ERASE_MS + GAP_MS;
+    const start = performance.now();
+    let frame = 0;
+    const step = (now) => {
+      const at = (now - start) % cycle;
+      let shown;
+      if (at < TYPE_MS) shown = Math.ceil((at / TYPE_MS) * text.length);
+      else if (at < TYPE_MS + HOLD_MS) shown = text.length;
+      else if (at < TYPE_MS + HOLD_MS + ERASE_MS) shown = Math.floor((1 - (at - TYPE_MS - HOLD_MS) / ERASE_MS) * text.length);
+      else shown = 0;
+      setCount((current) => (current === shown ? current : shown));
+      frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [text]);
+
+  const leadShown = Math.min(count, lead.length);
+  const restShown = Math.max(0, count - lead.length - 1);
+  return (
+    <h1 className="typed-signature" aria-label={text}>
+      <span aria-hidden="true">
+        <em className="accroche">{lead.slice(0, leadShown)}{count <= lead.length && <span className="typed-caret" />}<span className="typed-ghost">{lead.slice(leadShown)}</span></em>
+        {count > lead.length ? ' ' : <span className="typed-ghost"> </span>}
+        {rest.slice(0, restShown)}
+        {count > lead.length && <span className="typed-caret" />}
+        <span className="typed-ghost">{rest.slice(restShown)}</span>
+      </span>
+    </h1>
+  );
+}
 
 // Bouton « Poser une question » avec sa fenêtre, partagé par le bandeau et la grille.
 function AskButton({ event, className }) {
@@ -81,11 +128,11 @@ function HomeHero({ data, formats, now }) {
       <div className="public-container">
         <div className="home-hero-heading">
           <p className="home-hero-date">{formats.day.format(data ? new Date(data.date) : new Date(now))}</p>
-          <h1><em className="accroche">{t('home.signatureLead')}</em> {t('home.signatureRest')}</h1>
+          <TypedSignature lead={t('home.signatureLead')} rest={t('home.signatureRest')} />
         </div>
         <nav className="home-hero-actions" aria-label={t('home.actions')}>
           {/* Un seul bouton : la page des guichets propose le rendez-vous ou le rappel. */}
-          <Link className="button button-primary" to="/guichets"><BriefcaseBusiness size={18} aria-hidden="true" />{t('home.guichet')}</Link>
+          <Link className="button button-primary home-hero-guichet neon-button" to="/guichets"><BriefcaseBusiness size={18} aria-hidden="true" />{t('home.guichet')}</Link>
         </nav>
         {featured && (
           <div className={`home-hero-now${live ? ' is-live' : ''}`}>

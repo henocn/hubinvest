@@ -55,6 +55,7 @@ export const api = {
   createChallengePassport: (values) => request('/challenge-passports/public', { method: 'POST', body: JSON.stringify(values) }),
   passageQuiz: (values) => request('/challenge-passages/public/quiz', { method: 'POST', body: JSON.stringify(values) }),
   passageAnswer: (values) => request('/challenge-passages/public/answer', { method: 'POST', body: JSON.stringify(values) }),
+  claimPreview: (values) => request('/challenge-passports/public/claim-preview', { method: 'POST', body: JSON.stringify(values) }),
   claimReward: (values) => request('/challenge-passports/public/claim', { method: 'POST', body: JSON.stringify(values) }),
   publicChallengePassport: (token) => request(`/challenge-passports/public/${encodeURIComponent(token)}`),
   askLiveQuestion: (eventId, values) => request(`/live-questions/public/${encodeURIComponent(eventId)}`, { method: 'POST', body: JSON.stringify(values) }),

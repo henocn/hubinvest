@@ -5,6 +5,7 @@ import { useSiteSettings } from '../lib/settings';
 import GuichetBooking from '../components/GuichetBooking';
 import InvestorRequestForm from '../components/InvestorRequestForm';
 import StepSummary from '../components/StepSummary';
+import { GuichetArt, ModeArt } from '../components/ServiceArt';
 
 const GUICHETS = ['project', 'regime', 'company'];
 
@@ -25,8 +26,8 @@ export default function GuichetsPage({ mode = 'book' }) {
     <main className="public-container investor-desk-page guichets-page">
       <h1 className="guichets-title">{t('guichets.title')}</h1>
       <nav className="guichet-modes" aria-label={t('guichets.modes')}>
-        <Link to="/guichets" className={mode === 'book' ? 'is-active' : ''} aria-current={mode === 'book' ? 'page' : undefined}>{t('home.book')}</Link>
-        <Link to="/guichets/rappel" className={mode === 'callback' ? 'is-active' : ''} aria-current={mode === 'callback' ? 'page' : undefined}>{t('home.callBack')}</Link>
+        <Link to="/guichets" className={mode === 'book' ? 'is-active' : ''} aria-current={mode === 'book' ? 'page' : undefined}><ModeArt mode="book" />{t('home.book')}</Link>
+        <Link to="/guichets/rappel" className={mode === 'callback' ? 'is-active' : ''} aria-current={mode === 'callback' ? 'page' : undefined}><ModeArt mode="callback" />{t('home.callBack')}</Link>
       </nav>
       {!settings.investorDeskOpen ? <p className="public-message is-closed">{t('closed.investor')}</p> : (
         <section className="investor-request-panel booking-panel" ref={panelRef}>
@@ -35,6 +36,7 @@ export default function GuichetsPage({ mode = 'book' }) {
               <h2 id="guichet-choice-title">{t('guichets.choose')}</h2>
               {GUICHETS.map((key, index) => (
                 <button key={key} type="button" onClick={() => setGuichet(key)}>
+                  <GuichetArt id={key} />
                   <span className="guichet-number">{t('guichets.number', { number: index + 1 })}</span>
                   <strong>{t(`guichets.names.${key}`)}</strong>
                   <small>{t(`guichets.hints.${key}`)}</small>

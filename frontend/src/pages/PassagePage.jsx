@@ -186,7 +186,7 @@ export default function PassagePage({ slug, sig }) {
               </button>
             )}
             {stand && settings.contactRequestsOpen !== false && (
-              <button className="button button-secondary button-large" type="button" onClick={() => setContacting(true)}>
+              <button className="button button-secondary button-large neon-button" type="button" onClick={() => setContacting(true)}>
                 <MessageSquare size={19} aria-hidden="true" />{t('contact.title')}
               </button>
             )}

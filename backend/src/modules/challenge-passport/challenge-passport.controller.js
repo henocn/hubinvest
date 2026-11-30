@@ -41,5 +41,6 @@ const remove = async (request, response) => {
 
 // Récompense récupérée par le joueur au comptoir du Stand API-ZF (QR du comptoir).
 const claim = async (request, response) => response.json({ data: await challengePassportService.claim(request.body) });
+const claimPreview = async (request, response) => response.json({ data: await challengePassportService.claimPreview(request.body) });
 
-module.exports = { claim, createPublic, getPublic, list, listRewards, getByCode, redeem, redeemByCode, search, remove };
+module.exports = { claim, claimPreview, createPublic, getPublic, list, listRewards, getByCode, redeem, redeemByCode, search, remove };

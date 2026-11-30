@@ -2801,11 +2801,6 @@
   line-height: 1.3;
 }
 
-.service-card h3 svg {
-  flex: none;
-  color: var(--green);
-}
-
 .service-card-body p {
   margin: 0;
   font-size: 0.92rem;
@@ -2841,73 +2836,6 @@
   padding-left: 21px;
   color: #8a5a00;
   font-style: normal;
-}
-
-/* Les démarches en ligne : un bloc encadré par domaine ; chaque ligne mène à la plateforme officielle. */
-.home-procedures-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-}
-
-.home-procedures-head .button {
-  gap: 8px;
-  text-decoration: none;
-}
-
-.procedure-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-
-.procedure-group {
-  border: 1px solid #c4cac7;
-  background: #fff;
-}
-
-.procedure-group h3 {
-  margin: 0;
-  padding: 11px 16px;
-  border-bottom: 1px solid #c4cac7;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-size: 0.95rem;
-}
-
-.procedure-group ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.procedure-group li + li {
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.procedure-group li > a,
-.procedure-group li > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  color: inherit;
-  font-size: 0.92rem;
-  text-decoration: none;
-}
-
-.procedure-group li > a svg {
-  flex: none;
-  color: var(--green);
-}
-
-.procedure-group li > a:hover {
-  color: var(--green-dark);
-  background: #f6f8f7;
 }
 
 /* Guichets : rendez-vous ou rappel, puis la question qui amène la personne. */
@@ -3587,21 +3515,6 @@ main h1:not(.sr-only)::before {
   font-size: 1.02rem;
 }
 
-.rules-game h3 span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--green);
-}
-
-.rules-game.is-wheel h3 span {
-  color: var(--ink);
-  background: var(--yellow);
-}
-
 .rules-game ol {
   display: grid;
   gap: 8px;
@@ -3673,23 +3586,6 @@ main h1:not(.sr-only)::before {
   margin-top: clamp(24px, 4vw, 36px);
 }
 
-.home-reel-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--yellow);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.home-reel-title svg {
-  transition: transform 160ms ease;
-}
-
-.home-reel-title:hover svg {
-  transform: translateX(4px);
-}
-
 .home-reel-viewport {
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -3707,7 +3603,8 @@ main h1:not(.sr-only)::before {
 
 .home-reel-viewport:hover .home-reel-track,
 .home-reel-viewport:focus-within .home-reel-track,
-.home-reel-viewport:active .home-reel-track {
+.home-reel-viewport:active .home-reel-track,
+.home-reel-viewport.is-held .home-reel-track {
   animation-play-state: paused;
 }
 
@@ -3728,10 +3625,16 @@ main h1:not(.sr-only)::before {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.home-reel-track a:hover,
 .home-reel-track a:focus-visible {
   transform: translateY(-4px) rotate(-1deg);
   box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+}
+
+@media (hover: hover) {
+  .home-reel-track a:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+  }
 }
 
 .home-reel-photo {
@@ -3851,15 +3754,16 @@ main h1:not(.sr-only)::before {
     grid-template-columns: 1fr;
   }
 
+  /* Sur téléphone, la roue se range en bas à droite, à côté du bouton « Jouer », sans couvrir le texte. */
   .home-play-visual {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    right: 18px;
+    bottom: 16px;
     width: 64px;
   }
 
-  .home-play h2 {
-    padding-right: 76px;
+  .home-play .button {
+    margin-top: 14px;
   }
 }
 
@@ -3896,65 +3800,6 @@ main h1:not(.sr-only)::before {
 .service-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 20px rgba(0, 91, 63, 0.14);
-}
-
-.service-card h3 svg {
-  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-.service-card:hover h3 svg {
-  transform: rotate(-12deg) scale(1.15);
-}
-
-/* Démarches repliées par domaine : on ouvre celui qui intéresse. */
-.procedure-group summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.procedure-group summary::-webkit-details-marker {
-  display: none;
-}
-
-.procedure-group summary > span:first-child {
-  flex: 1;
-}
-
-.procedure-count {
-  min-width: 26px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: #fff;
-  background: var(--green);
-  font-family: Arial, sans-serif;
-  font-size: 0.8rem;
-  text-align: center;
-}
-
-.procedure-group summary svg {
-  flex: none;
-  transition: transform 200ms ease;
-}
-
-.procedure-group[open] summary {
-  border-bottom: 1px solid #c4cac7;
-}
-
-.procedure-group[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.procedure-group summary:hover {
-  background: #e3efe9;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4043,16 +3888,6 @@ main h1:not(.sr-only)::before {
   color: var(--green-dark);
   font-size: clamp(0.95rem, 3.6vw, 1.05rem);
   line-height: 1.25;
-}
-
-.service-card-icon {
-  color: var(--green);
-  transition: transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-.service-card-toggle:hover .service-card-icon,
-.service-card.is-open .service-card-icon {
-  transform: rotate(-10deg) scale(1.12);
 }
 
 .service-card-chevron {
@@ -4506,24 +4341,6 @@ main h1:not(.sr-only)::before {
   }
 }
 
-/* Démarches en ligne : chaque domaine en une ligne, son nom et son nombre de démarches, sans liste à déplier. */
-.procedure-group.is-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 16px;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-}
-
-.procedure-group.is-summary > span:first-child {
-  flex: 1;
-}
-
 /* Comptoir : ce qui vient d'être récupéré (récompense du Défi, lots de la roue). */
 .reward-items {
   display: grid;
@@ -4540,4 +4357,967 @@ main h1:not(.sr-only)::before {
   border-radius: 6px;
   color: var(--ink);
   background: var(--yellow);
+}
+
+/* ===== Services illustrés : tuiles de fond pâle (vert, jaune, rouge), dessin SVG qui bouge au survol ou à l'ouverture ===== */
+.service-card.tone-green { background: #e3f2eb; }
+.service-card.tone-yellow { background: #fff4c7; }
+.service-card.tone-red { background: #fde6ea; }
+
+.service-card .service-card-toggle { background: transparent; }
+.service-card .service-card-place { background: rgba(255, 255, 255, 0.7); }
+
+.service-art {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+}
+
+.service-art g,
+.service-art path,
+.service-art circle,
+.service-art rect {
+  transform-box: view-box;
+}
+
+.art-sign-a { transform-origin: 32px 21px; }
+.art-sign-b { transform-origin: 32px 40px; }
+.art-beam { transform-origin: 32px 16px; transform: rotate(-6deg); }
+.art-stamp { transform-origin: 45px 47px; }
+
+.service-card-toggle:hover .art-sign-a,
+.service-card.is-open .art-sign-a { animation: art-wiggle-a 800ms ease-in-out; }
+.service-card-toggle:hover .art-sign-b,
+.service-card.is-open .art-sign-b { animation: art-wiggle-b 800ms ease-in-out; }
+.service-card-toggle:hover .art-beam,
+.service-card.is-open .art-beam { animation: art-tilt 1100ms ease-in-out; }
+.service-card-toggle:hover .art-stamp,
+.service-card.is-open .art-stamp { animation: art-stamp 700ms cubic-bezier(0.3, 0.7, 0.4, 1.3); }
+.service-card-toggle:hover .art-windows rect,
+.service-card.is-open .art-windows rect { animation: art-blink 900ms steps(2, jump-none); }
+.service-card-toggle:hover .art-rocket,
+.service-card.is-open .art-rocket { animation: art-launch 900ms ease-in-out; }
+
+/* La fumée monte et la flamme vacille en continu, doucement. */
+.art-smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-smoke 2.8s ease-out infinite;
+}
+
+.art-smoke circle:nth-child(2) { animation-delay: 1.4s; }
+.service-card-toggle:hover .art-smoke circle { animation-duration: 1.2s; }
+
+.art-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: art-flicker 160ms ease-in-out infinite alternate;
+}
+
+/* Les deux pièces du puzzle s'emboîtent, une étincelle rouge apparaît. */
+.art-piece-a,
+.art-piece-b,
+.art-spark {
+  transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 240ms ease;
+}
+
+.art-piece-a { transform: translateX(-2px); }
+.art-piece-b { transform: translateX(2px); }
+
+.art-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0) rotate(-45deg);
+  opacity: 0;
+}
+
+.service-card-toggle:hover .art-piece-a,
+.service-card.is-open .art-piece-a { transform: translateX(2px); }
+.service-card-toggle:hover .art-piece-b,
+.service-card.is-open .art-piece-b { transform: translateX(-2px); }
+.service-card-toggle:hover .art-spark,
+.service-card.is-open .art-spark { transform: none; opacity: 1; }
+
+/* Arrivée : chaque dessin surgit avec un petit rebond, l'un après l'autre. */
+.reveal .service-art { opacity: 0; }
+.reveal.is-visible .service-art {
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(var(--i, 0) * 70ms + 280ms) both;
+}
+
+@keyframes art-pop {
+  from { opacity: 0; transform: scale(0.4) rotate(-14deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes art-wiggle-a {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(-9deg); }
+  65% { transform: rotate(5deg); }
+}
+
+@keyframes art-wiggle-b {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(9deg); }
+  65% { transform: rotate(-5deg); }
+}
+
+@keyframes art-tilt {
+  0%, 100% { transform: rotate(-6deg); }
+  30% { transform: rotate(9deg); }
+  60% { transform: rotate(-4deg); }
+  82% { transform: rotate(3deg); }
+}
+
+@keyframes art-stamp {
+  0%, 100% { transform: none; }
+  40% { transform: translate(-3px, -10px) rotate(-16deg) scale(1.12); }
+  65% { transform: translate(0, 1px) scale(0.92); }
+}
+
+@keyframes art-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes art-launch {
+  0%, 100% { transform: none; }
+  15% { transform: translateX(-1.5px); }
+  30% { transform: translateX(1.5px); }
+  60% { transform: translateY(-9px); }
+}
+
+@keyframes art-smoke {
+  0% { opacity: 0; transform: translateY(4px) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px) scale(1.3); }
+}
+
+@keyframes art-flicker {
+  from { transform: scaleY(0.82); }
+  to { transform: scaleY(1.12); }
+}
+
+/* ===== Démarches en ligne : trois tuiles de couleur (dessin, domaine, nombre qui compte), le bouton dessous ===== */
+.procedure-tiles {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.procedure-tile {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-areas: "art name count";
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 14px;
+  border: 2px solid #005b3f;
+  border-radius: 6px;
+}
+
+.procedure-tile.is-free_zone { color: #fff; background: #d31b34; }
+.procedure-tile.is-investment_code { color: #0f1822; background: #ffcf15; }
+.procedure-tile.is-blue_book { color: #fff; background: #156c53; }
+
+.procedure-art {
+  grid-area: art;
+  width: 46px;
+  height: 46px;
+}
+
+.procedure-tile-name {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.procedure-tile-count {
+  grid-area: count;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 600px) {
+  .procedure-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  .procedure-tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "art count" "name name";
+    align-items: end;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .procedure-art { width: 56px; height: 56px; }
+  .procedure-tile-count { justify-self: end; font-size: 3rem; }
+}
+
+.reveal .procedure-tile { opacity: 0; }
+.reveal.is-visible .procedure-tile {
+  animation: procedure-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i, 0) * 110ms + 120ms) both;
+}
+
+.reveal.is-visible .procedure-art {
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(var(--i, 0) * 110ms + 380ms) both;
+}
+
+@keyframes procedure-in {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .service-art,
+  .reveal .procedure-tile,
+  .reveal.is-visible .service-art,
+  .reveal.is-visible .procedure-tile,
+  .reveal.is-visible .procedure-art,
+  .service-art *,
+  .service-card .service-art * {
+    opacity: 1;
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* Démarches : toute la tuile mène à la plateforme officielle ; elle se soulève et son dessin sautille au survol. */
+.procedure-tile {
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.procedure-tile:hover,
+.procedure-tile:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 91, 63, 0.18);
+}
+
+.procedure-tile:focus-visible {
+  outline: 3px solid rgba(226, 167, 0, 0.8);
+  outline-offset: 2px;
+}
+
+.procedure-tile:hover .procedure-art,
+.procedure-tile:focus-visible .procedure-art {
+  animation: art-hop 600ms ease;
+}
+
+@keyframes art-hop {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-6px) rotate(-8deg); }
+  65% { transform: translateY(0) rotate(4deg); }
+}
+
+/* ===== Guichets : un dessin par guichet, à droite du panneau ; icônes en couleur pour rendez-vous et rappel ===== */
+.guichet-choice button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: center;
+}
+
+.guichet-choice button > :not(.guichet-art) {
+  grid-column: 1;
+}
+
+.guichet-art {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 62px;
+  height: 62px;
+  overflow: visible;
+}
+
+.guichet-art g,
+.guichet-art path,
+.success-art g,
+.route-art g,
+.route-art path {
+  transform-box: view-box;
+}
+
+.art-rays { transform-origin: 32px 26px; }
+.art-medal { transform-origin: 44px 33px; }
+.art-gear { transform-origin: 26px 36px; }
+.art-hammer { transform-origin: 44px 46px; }
+
+.guichet-choice button:hover .art-rays,
+.guichet-choice button:focus-visible .art-rays { animation: art-glow 900ms ease-in-out infinite alternate; }
+.guichet-choice button:hover .art-medal,
+.guichet-choice button:focus-visible .art-medal { animation: art-swing 900ms ease-in-out; }
+.guichet-choice button:hover .art-gear,
+.guichet-choice button:focus-visible .art-gear { animation: art-turn 1.6s linear infinite; }
+.guichet-choice button:hover .art-hammer,
+.guichet-choice button:focus-visible .art-hammer { animation: art-knock 520ms ease-in-out 2; }
+
+@keyframes art-glow {
+  from { opacity: 0.35; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes art-swing {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(14deg); }
+  65% { transform: rotate(-8deg); }
+}
+
+@keyframes art-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes art-knock {
+  0%, 100% { transform: none; }
+  45% { transform: rotate(-22deg); }
+  70% { transform: rotate(4deg); }
+}
+
+.guichet-modes a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-art {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* Réussite : le dessin arrive avec un rebond (calendrier coché, avion qui s'envole). */
+.investor-request-success .success-art {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+
+.art-check { transform-origin: 45px 47px; animation: art-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.6) 320ms both; }
+.art-plane { animation: art-fly 2.4s ease-in-out infinite; }
+.art-trail { animation: art-dash 1.2s linear infinite; }
+
+@keyframes art-fly {
+  0%, 100% { transform: none; }
+  50% { transform: translate(2px, -4px); }
+}
+
+@keyframes art-dash {
+  to { stroke-dashoffset: -16; }
+}
+
+/* ===== Jeux : carte au trésor dont le chemin avance, petite roue qui tourne avec son cadeau ===== */
+.route-art {
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+  transform: rotate(-5deg);
+}
+
+.art-path { animation: art-dash 1.4s linear infinite; }
+.art-x { transform-origin: 48px 19px; animation: art-beat 1.4s ease-in-out infinite; }
+
+@keyframes art-beat {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.18); }
+}
+
+.wheel-art {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+
+.play-game .wheel-art .play-deco-wheel,
+.wheel-art .play-deco-wheel {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  filter: none;
+  animation: home-play-spin 9s linear infinite;
+}
+
+.wheel-art-pointer {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-top: 12px solid #d31b34;
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+  filter: drop-shadow(0 2px 1px rgba(15, 24, 34, 0.3));
+}
+
+.wheel-art-gift {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  width: 26px;
+  height: 26px;
+  animation: home-play-hop 1.6s ease-in-out infinite;
+}
+
+/* Règles du jeu : le même dessin, en petit, devant le titre de chaque jeu. */
+.rules-game h3 .route-art,
+.rules-game h3 .wheel-art {
+  width: 34px;
+  height: 34px;
+}
+
+.rules-game h3 .wheel-art-pointer {
+  top: -4px;
+  border-top-width: 8px;
+  border-right-width: 5px;
+  border-left-width: 5px;
+}
+
+.rules-game h3 .wheel-art-gift {
+  right: -7px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .procedure-tile,
+  .procedure-tile .procedure-art,
+  .guichet-art *,
+  .success-art,
+  .success-art *,
+  .route-art *,
+  .wheel-art *,
+  .wheel-art .play-deco-wheel {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* ===== Jeux : le Défi d'abord. « Le grand jeu » prend toute la largeur (dessin, titre, tampons, bouton rouge qui
+   respire) ; la roue suit en « Bonus », une seule ligne plus discrète avec un bouton secondaire. ===== */
+.play-games {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.play-game-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.play-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.play-game.is-featured {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 10px;
+  min-height: 0;
+  padding: 18px 16px 16px;
+  border: 2px solid #005b3f;
+  border-radius: 6px;
+  background: #e3f2eb;
+  box-shadow: 0 12px 26px rgba(0, 91, 63, 0.16);
+}
+
+.play-game.is-featured > * {
+  grid-column: 2;
+}
+
+.play-game.is-featured > .route-art {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 84px;
+  height: 84px;
+}
+
+.play-game.is-featured > .button,
+.play-game.is-featured > .play-done {
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.play-game.is-featured h2 {
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+}
+
+.play-game.is-featured .play-badge {
+  color: #0f1822;
+  background: #ffcf15;
+}
+
+.play-game.is-featured .play-badge::before {
+  content: "★";
+  font-size: 0.85rem;
+}
+
+.play-game.is-featured .play-stamps {
+  min-height: 0;
+}
+
+/* Le bouton « Scanner un stand » respire doucement : c'est l'action à faire en premier. */
+.play-scan {
+  animation: play-scan-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes play-scan-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(211, 27, 52, 0.45); }
+  60% { box-shadow: 0 0 0 9px rgba(211, 27, 52, 0); }
+}
+
+.play-game.is-compact {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid #e2c64f;
+  border-radius: 6px;
+  background: #fff8dc;
+}
+
+.play-game.is-compact .wheel-art {
+  width: 40px;
+  height: 40px;
+}
+
+.play-game.is-compact .wheel-art-gift {
+  right: -7px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+}
+
+.play-game.is-compact .wheel-art-pointer {
+  top: -4px;
+  border-top-width: 9px;
+  border-right-width: 5px;
+  border-left-width: 5px;
+}
+
+.play-game.is-compact .play-game-head {
+  flex: 1;
+  gap: 3px;
+}
+
+.play-game.is-compact .play-badge {
+  padding: 0;
+  color: #8a6400;
+  font-size: 0.72rem;
+}
+
+.play-game.is-compact h2 {
+  font-size: 1rem;
+}
+
+.play-game.is-compact > .button,
+.play-game.is-compact > .play-closed {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding-inline: 12px;
+}
+
+@media (max-width: 440px) {
+  .play-game.is-compact {
+    flex-wrap: wrap;
+  }
+
+  .play-game.is-compact > .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-scan {
+    animation: none;
+  }
+}
+
+/* ===== Comptoir des récompenses : écran de fête après le scan (rayons qui tournent, pluie de confettis, cadeau qui
+   saute, nom du joueur, son cadeau, compte à rebours de dix minutes, gros bouton « Récupérer ») ===== */
+.reward-page.is-ready {
+  isolation: isolate;
+  gap: 0;
+  background: radial-gradient(circle at 50% 30%, #1f8a6a 0%, #156c53 38%, #005b3f 100%);
+}
+
+.reward-rays {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  z-index: -1;
+  width: 190vmax;
+  height: 190vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(rgba(255, 207, 21, 0.13) 0deg 9deg, transparent 9deg 24deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  animation: reward-rays 26s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes reward-rays {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.confetti-rain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-rain span {
+  position: absolute;
+  top: -20px;
+  animation: confetti-fall var(--fall, 4s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate(0, -20px) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--sway, 0), 50vh) rotate(calc(var(--spin, 360deg) / 2)); }
+  100% { transform: translate(0, 105vh) rotate(var(--spin, 360deg)); opacity: 0.9; }
+}
+
+.reward-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 420px);
+}
+
+.reward-art {
+  width: clamp(110px, 34vw, 150px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
+  animation: reward-box 900ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both, reward-bounce 1.8s ease-in-out 900ms infinite;
+}
+
+.reward-art g,
+.reward-art path {
+  transform-box: fill-box;
+}
+
+.reward-art .art-lid {
+  transform-origin: 50% 100%;
+  animation: reward-lid 1.8s ease-in-out 900ms infinite;
+}
+
+.reward-art .art-twinkle {
+  transform-origin: center;
+  animation: reward-twinkle 1.4s ease-in-out infinite;
+}
+
+.reward-art .art-twinkle + .art-twinkle {
+  animation-delay: 0.7s;
+}
+
+@keyframes reward-bounce {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-10px) rotate(-3deg); }
+  60% { transform: translateY(0) rotate(2deg); }
+}
+
+@keyframes reward-lid {
+  0%, 30%, 100% { transform: none; }
+  45% { transform: translateY(-12px) rotate(-8deg); }
+  60% { transform: translateY(-4px) rotate(5deg); }
+  75% { transform: none; }
+}
+
+@keyframes reward-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+
+.reward-page .reward-kicker {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.reward-page h1.reward-person {
+  color: #ffcf15;
+  font-size: clamp(2.1rem, 10vw, 3.4rem);
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  animation: reward-name-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.5) 200ms both;
+}
+
+@keyframes reward-name-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+.reward-gift {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 16px 14px;
+  border: 3px dashed #ffcf15;
+  border-radius: 8px;
+  color: #0f1822;
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+  transform: rotate(-1.5deg);
+  animation: reward-name-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.5) 450ms both;
+}
+
+.reward-gift small {
+  color: #156c53;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.reward-gift strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 6.5vw, 1.9rem);
+  line-height: 1.15;
+}
+
+.reward-gift span {
+  color: #156c53;
+  font-weight: 700;
+}
+
+.reward-countdown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-top: 10px;
+}
+
+.reward-countdown svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.reward-countdown-track {
+  fill: rgba(0, 0, 0, 0.18);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 9;
+}
+
+.reward-countdown-bar {
+  fill: none;
+  stroke: #ffcf15;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear, stroke 300ms ease;
+}
+
+.reward-countdown-time {
+  position: relative;
+  margin-top: -10px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.reward-countdown small {
+  position: absolute;
+  bottom: 38px;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.reward-countdown.is-last .reward-countdown-bar { stroke: #ff5d73; }
+.reward-countdown.is-last .reward-countdown-time { color: #ffd0d6; animation: reward-hurry 1s ease-in-out infinite; }
+
+@keyframes reward-hurry {
+  50% { transform: scale(1.08); }
+}
+
+.button.reward-collect {
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 10px;
+  border: 3px solid #0f1822;
+  color: #0f1822;
+  background: #ffcf15;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #0f1822;
+  animation: reward-collect-pulse 1.6s ease-in-out infinite;
+}
+
+.button.reward-collect:hover {
+  background: #ffd94a;
+}
+
+.button.reward-collect:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0f1822;
+}
+
+.reward-collect-box {
+  animation: play-claim-box 1.4s ease-in-out infinite;
+}
+
+@keyframes reward-collect-pulse {
+  0%, 100% { box-shadow: 0 6px 0 #0f1822, 0 0 0 0 rgba(255, 207, 21, 0.55); }
+  60% { box-shadow: 0 6px 0 #0f1822, 0 0 0 14px rgba(255, 207, 21, 0); }
+}
+
+.reward-page .reward-hint {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.reward-page.is-claimed .confetti-rain {
+  z-index: 0;
+}
+
+.reward-page.is-claimed > :not(.confetti-rain):not(.confetti) {
+  position: relative;
+  z-index: 1;
+}
+
+.reward-page.is-expired {
+  background: #0f1822;
+}
+
+.reward-page.is-expired .reward-box {
+  color: #ffcf15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-rays,
+  .confetti-rain,
+  .reward-art,
+  .reward-art *,
+  .reward-person,
+  .reward-gift,
+  .reward-collect,
+  .reward-collect-box,
+  .reward-countdown-time {
+    animation: none !important;
+  }
+
+  .confetti-rain {
+    display: none;
+  }
+}
+
+/* ===== Accueil : signature écrite à la machine, en majuscules, curseur jaune. Boutons néon (« Guichet API-ZF »,
+   « Garder contact ») : contour jaune qui tourne et brille ===== */
+.home-hero h1.typed-signature {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.typed-signature .typed-ghost {
+  color: transparent;
+}
+
+.typed-caret {
+  display: inline-block;
+  width: 0;
+  height: 0.95em;
+  margin-right: -3px;
+  border-left: 3px solid #ffcf15;
+  vertical-align: -0.12em;
+  animation: typed-blink 0.8s steps(1) infinite;
+}
+
+@keyframes typed-blink {
+  50% { opacity: 0; }
+}
+
+@property --neon-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.neon-button {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  animation: neon-glow 2.4s ease-in-out infinite;
+}
+
+/* Anneau de 3 px : un dégradé conique qui tourne, recouvert par le fond du bouton sauf sur le bord. */
+.neon-button::before,
+.neon-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.neon-button::before {
+  inset: -3px;
+  background: conic-gradient(from var(--neon-angle), #ffcf15, #fff6c2 8%, #ffcf15 16%, transparent 30%, transparent 50%, #ffcf15 58%, #fff6c2 66%, #ffcf15 74%, transparent 88%);
+  filter: drop-shadow(0 0 5px rgba(255, 207, 21, 0.9));
+  animation: neon-spin 2.6s linear infinite;
+}
+
+.neon-button::after {
+  inset: 0;
+  background: inherit;
+}
+
+@keyframes neon-spin {
+  to { --neon-angle: 360deg; }
+}
+
+@keyframes neon-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 207, 21, 0.35), 0 0 16px rgba(255, 207, 21, 0.15); }
+  50% { box-shadow: 0 0 12px rgba(255, 207, 21, 0.7), 0 0 30px rgba(255, 207, 21, 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typed-caret { display: none; }
+  .neon-button,
+  .neon-button::before { animation: none; }
 }
