@@ -2801,11 +2801,6 @@
   line-height: 1.3;
 }
 
-.service-card h3 svg {
-  flex: none;
-  color: var(--green);
-}
-
 .service-card-body p {
   margin: 0;
   font-size: 0.92rem;
@@ -2841,73 +2836,6 @@
   padding-left: 21px;
   color: #8a5a00;
   font-style: normal;
-}
-
-/* Les démarches en ligne : un bloc encadré par domaine ; chaque ligne mène à la plateforme officielle. */
-.home-procedures-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-}
-
-.home-procedures-head .button {
-  gap: 8px;
-  text-decoration: none;
-}
-
-.procedure-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-
-.procedure-group {
-  border: 1px solid #c4cac7;
-  background: #fff;
-}
-
-.procedure-group h3 {
-  margin: 0;
-  padding: 11px 16px;
-  border-bottom: 1px solid #c4cac7;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-size: 0.95rem;
-}
-
-.procedure-group ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.procedure-group li + li {
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.procedure-group li > a,
-.procedure-group li > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  color: inherit;
-  font-size: 0.92rem;
-  text-decoration: none;
-}
-
-.procedure-group li > a svg {
-  flex: none;
-  color: var(--green);
-}
-
-.procedure-group li > a:hover {
-  color: var(--green-dark);
-  background: #f6f8f7;
 }
 
 /* Guichets : rendez-vous ou rappel, puis la question qui amène la personne. */
@@ -3673,23 +3601,6 @@ main h1:not(.sr-only)::before {
   margin-top: clamp(24px, 4vw, 36px);
 }
 
-.home-reel-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--yellow);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.home-reel-title svg {
-  transition: transform 160ms ease;
-}
-
-.home-reel-title:hover svg {
-  transform: translateX(4px);
-}
-
 .home-reel-viewport {
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -3851,15 +3762,16 @@ main h1:not(.sr-only)::before {
     grid-template-columns: 1fr;
   }
 
+  /* Sur téléphone, la roue se range en bas à droite, à côté du bouton « Jouer », sans couvrir le texte. */
   .home-play-visual {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    right: 18px;
+    bottom: 16px;
     width: 64px;
   }
 
-  .home-play h2 {
-    padding-right: 76px;
+  .home-play .button {
+    margin-top: 14px;
   }
 }
 
@@ -3896,65 +3808,6 @@ main h1:not(.sr-only)::before {
 .service-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 20px rgba(0, 91, 63, 0.14);
-}
-
-.service-card h3 svg {
-  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-.service-card:hover h3 svg {
-  transform: rotate(-12deg) scale(1.15);
-}
-
-/* Démarches repliées par domaine : on ouvre celui qui intéresse. */
-.procedure-group summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.procedure-group summary::-webkit-details-marker {
-  display: none;
-}
-
-.procedure-group summary > span:first-child {
-  flex: 1;
-}
-
-.procedure-count {
-  min-width: 26px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: #fff;
-  background: var(--green);
-  font-family: Arial, sans-serif;
-  font-size: 0.8rem;
-  text-align: center;
-}
-
-.procedure-group summary svg {
-  flex: none;
-  transition: transform 200ms ease;
-}
-
-.procedure-group[open] summary {
-  border-bottom: 1px solid #c4cac7;
-}
-
-.procedure-group[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.procedure-group summary:hover {
-  background: #e3efe9;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4043,16 +3896,6 @@ main h1:not(.sr-only)::before {
   color: var(--green-dark);
   font-size: clamp(0.95rem, 3.6vw, 1.05rem);
   line-height: 1.25;
-}
-
-.service-card-icon {
-  color: var(--green);
-  transition: transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-.service-card-toggle:hover .service-card-icon,
-.service-card.is-open .service-card-icon {
-  transform: rotate(-10deg) scale(1.12);
 }
 
 .service-card-chevron {
@@ -4506,24 +4349,6 @@ main h1:not(.sr-only)::before {
   }
 }
 
-/* Démarches en ligne : chaque domaine en une ligne, son nom et son nombre de démarches, sans liste à déplier. */
-.procedure-group.is-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 16px;
-  color: var(--green-dark);
-  background: var(--tint);
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 700;
-}
-
-.procedure-group.is-summary > span:first-child {
-  flex: 1;
-}
-
 /* Comptoir : ce qui vient d'être récupéré (récompense du Défi, lots de la roue). */
 .reward-items {
   display: grid;
@@ -4540,4 +4365,448 @@ main h1:not(.sr-only)::before {
   border-radius: 6px;
   color: var(--ink);
   background: var(--yellow);
+}
+
+/* ===== Services illustrés : tuiles de fond pâle (vert, jaune, rouge), dessin SVG qui bouge au survol ou à l'ouverture ===== */
+.service-card.tone-green { background: #e3f2eb; }
+.service-card.tone-yellow { background: #fff4c7; }
+.service-card.tone-red { background: #fde6ea; }
+
+.service-card .service-card-toggle { background: transparent; }
+.service-card .service-card-place { background: rgba(255, 255, 255, 0.7); }
+
+.service-art {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+}
+
+.service-art g,
+.service-art path,
+.service-art circle,
+.service-art rect {
+  transform-box: view-box;
+}
+
+.art-sign-a { transform-origin: 32px 21px; }
+.art-sign-b { transform-origin: 32px 40px; }
+.art-beam { transform-origin: 32px 16px; transform: rotate(-6deg); }
+.art-stamp { transform-origin: 45px 47px; }
+
+.service-card-toggle:hover .art-sign-a,
+.service-card.is-open .art-sign-a { animation: art-wiggle-a 800ms ease-in-out; }
+.service-card-toggle:hover .art-sign-b,
+.service-card.is-open .art-sign-b { animation: art-wiggle-b 800ms ease-in-out; }
+.service-card-toggle:hover .art-beam,
+.service-card.is-open .art-beam { animation: art-tilt 1100ms ease-in-out; }
+.service-card-toggle:hover .art-stamp,
+.service-card.is-open .art-stamp { animation: art-stamp 700ms cubic-bezier(0.3, 0.7, 0.4, 1.3); }
+.service-card-toggle:hover .art-windows rect,
+.service-card.is-open .art-windows rect { animation: art-blink 900ms steps(2, jump-none); }
+.service-card-toggle:hover .art-rocket,
+.service-card.is-open .art-rocket { animation: art-launch 900ms ease-in-out; }
+
+/* La fumée monte et la flamme vacille en continu, doucement. */
+.art-smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-smoke 2.8s ease-out infinite;
+}
+
+.art-smoke circle:nth-child(2) { animation-delay: 1.4s; }
+.service-card-toggle:hover .art-smoke circle { animation-duration: 1.2s; }
+
+.art-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: art-flicker 160ms ease-in-out infinite alternate;
+}
+
+/* Les deux pièces du puzzle s'emboîtent, une étincelle rouge apparaît. */
+.art-piece-a,
+.art-piece-b,
+.art-spark {
+  transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 240ms ease;
+}
+
+.art-piece-a { transform: translateX(-2px); }
+.art-piece-b { transform: translateX(2px); }
+
+.art-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0) rotate(-45deg);
+  opacity: 0;
+}
+
+.service-card-toggle:hover .art-piece-a,
+.service-card.is-open .art-piece-a { transform: translateX(2px); }
+.service-card-toggle:hover .art-piece-b,
+.service-card.is-open .art-piece-b { transform: translateX(-2px); }
+.service-card-toggle:hover .art-spark,
+.service-card.is-open .art-spark { transform: none; opacity: 1; }
+
+/* Arrivée : chaque dessin surgit avec un petit rebond, l'un après l'autre. */
+.reveal .service-art { opacity: 0; }
+.reveal.is-visible .service-art {
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(var(--i, 0) * 70ms + 280ms) both;
+}
+
+@keyframes art-pop {
+  from { opacity: 0; transform: scale(0.4) rotate(-14deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes art-wiggle-a {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(-9deg); }
+  65% { transform: rotate(5deg); }
+}
+
+@keyframes art-wiggle-b {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(9deg); }
+  65% { transform: rotate(-5deg); }
+}
+
+@keyframes art-tilt {
+  0%, 100% { transform: rotate(-6deg); }
+  30% { transform: rotate(9deg); }
+  60% { transform: rotate(-4deg); }
+  82% { transform: rotate(3deg); }
+}
+
+@keyframes art-stamp {
+  0%, 100% { transform: none; }
+  40% { transform: translate(-3px, -10px) rotate(-16deg) scale(1.12); }
+  65% { transform: translate(0, 1px) scale(0.92); }
+}
+
+@keyframes art-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes art-launch {
+  0%, 100% { transform: none; }
+  15% { transform: translateX(-1.5px); }
+  30% { transform: translateX(1.5px); }
+  60% { transform: translateY(-9px); }
+}
+
+@keyframes art-smoke {
+  0% { opacity: 0; transform: translateY(4px) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px) scale(1.3); }
+}
+
+@keyframes art-flicker {
+  from { transform: scaleY(0.82); }
+  to { transform: scaleY(1.12); }
+}
+
+/* ===== Démarches en ligne : trois tuiles de couleur (dessin, domaine, nombre qui compte), le bouton dessous ===== */
+.procedure-tiles {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.procedure-tile {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-areas: "art name count";
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 14px;
+  border: 2px solid #005b3f;
+  border-radius: 6px;
+}
+
+.procedure-tile.is-free_zone { color: #fff; background: #d31b34; }
+.procedure-tile.is-investment_code { color: #0f1822; background: #ffcf15; }
+.procedure-tile.is-blue_book { color: #fff; background: #156c53; }
+
+.procedure-art {
+  grid-area: art;
+  width: 46px;
+  height: 46px;
+}
+
+.procedure-tile-name {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.procedure-tile-count {
+  grid-area: count;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 600px) {
+  .procedure-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  .procedure-tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "art count" "name name";
+    align-items: end;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .procedure-art { width: 56px; height: 56px; }
+  .procedure-tile-count { justify-self: end; font-size: 3rem; }
+}
+
+.reveal .procedure-tile { opacity: 0; }
+.reveal.is-visible .procedure-tile {
+  animation: procedure-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i, 0) * 110ms + 120ms) both;
+}
+
+.reveal.is-visible .procedure-art {
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(var(--i, 0) * 110ms + 380ms) both;
+}
+
+@keyframes procedure-in {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .service-art,
+  .reveal .procedure-tile,
+  .reveal.is-visible .service-art,
+  .reveal.is-visible .procedure-tile,
+  .reveal.is-visible .procedure-art,
+  .service-art *,
+  .service-card .service-art * {
+    opacity: 1;
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* Démarches : toute la tuile mène à la plateforme officielle ; elle se soulève et son dessin sautille au survol. */
+.procedure-tile {
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.procedure-tile:hover,
+.procedure-tile:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 91, 63, 0.18);
+}
+
+.procedure-tile:focus-visible {
+  outline: 3px solid rgba(226, 167, 0, 0.8);
+  outline-offset: 2px;
+}
+
+.procedure-tile:hover .procedure-art,
+.procedure-tile:focus-visible .procedure-art {
+  animation: art-hop 600ms ease;
+}
+
+@keyframes art-hop {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-6px) rotate(-8deg); }
+  65% { transform: translateY(0) rotate(4deg); }
+}
+
+/* ===== Guichets : un dessin par guichet, à droite du panneau ; icônes en couleur pour rendez-vous et rappel ===== */
+.guichet-choice button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: center;
+}
+
+.guichet-choice button > :not(.guichet-art) {
+  grid-column: 1;
+}
+
+.guichet-art {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 62px;
+  height: 62px;
+  overflow: visible;
+}
+
+.guichet-art g,
+.guichet-art path,
+.success-art g,
+.route-art g,
+.route-art path {
+  transform-box: view-box;
+}
+
+.art-rays { transform-origin: 32px 26px; }
+.art-medal { transform-origin: 44px 33px; }
+.art-gear { transform-origin: 26px 36px; }
+.art-hammer { transform-origin: 44px 46px; }
+
+.guichet-choice button:hover .art-rays,
+.guichet-choice button:focus-visible .art-rays { animation: art-glow 900ms ease-in-out infinite alternate; }
+.guichet-choice button:hover .art-medal,
+.guichet-choice button:focus-visible .art-medal { animation: art-swing 900ms ease-in-out; }
+.guichet-choice button:hover .art-gear,
+.guichet-choice button:focus-visible .art-gear { animation: art-turn 1.6s linear infinite; }
+.guichet-choice button:hover .art-hammer,
+.guichet-choice button:focus-visible .art-hammer { animation: art-knock 520ms ease-in-out 2; }
+
+@keyframes art-glow {
+  from { opacity: 0.35; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes art-swing {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(14deg); }
+  65% { transform: rotate(-8deg); }
+}
+
+@keyframes art-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes art-knock {
+  0%, 100% { transform: none; }
+  45% { transform: rotate(-22deg); }
+  70% { transform: rotate(4deg); }
+}
+
+.guichet-modes a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-art {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* Réussite : le dessin arrive avec un rebond (calendrier coché, avion qui s'envole). */
+.investor-request-success .success-art {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  animation: art-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+
+.art-check { transform-origin: 45px 47px; animation: art-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.6) 320ms both; }
+.art-plane { animation: art-fly 2.4s ease-in-out infinite; }
+.art-trail { animation: art-dash 1.2s linear infinite; }
+
+@keyframes art-fly {
+  0%, 100% { transform: none; }
+  50% { transform: translate(2px, -4px); }
+}
+
+@keyframes art-dash {
+  to { stroke-dashoffset: -16; }
+}
+
+/* ===== Jeux : carte au trésor dont le chemin avance, petite roue qui tourne avec son cadeau ===== */
+.route-art {
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+  transform: rotate(-5deg);
+}
+
+.art-path { animation: art-dash 1.4s linear infinite; }
+.art-x { transform-origin: 48px 19px; animation: art-beat 1.4s ease-in-out infinite; }
+
+@keyframes art-beat {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.18); }
+}
+
+.wheel-art {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+
+.play-game .wheel-art .play-deco-wheel,
+.wheel-art .play-deco-wheel {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  filter: none;
+  animation: home-play-spin 9s linear infinite;
+}
+
+.wheel-art-pointer {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-top: 12px solid #d31b34;
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+  filter: drop-shadow(0 2px 1px rgba(15, 24, 34, 0.3));
+}
+
+.wheel-art-gift {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  width: 26px;
+  height: 26px;
+  animation: home-play-hop 1.6s ease-in-out infinite;
+}
+
+/* Règles du jeu : le même dessin, en petit, devant le titre de chaque jeu. */
+.rules-game h3 .route-art,
+.rules-game h3 .wheel-art {
+  width: 34px;
+  height: 34px;
+}
+
+.rules-game h3 .wheel-art-pointer {
+  top: -4px;
+  border-top-width: 8px;
+  border-right-width: 5px;
+  border-left-width: 5px;
+}
+
+.rules-game h3 .wheel-art-gift {
+  right: -7px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .procedure-tile,
+  .procedure-tile .procedure-art,
+  .guichet-art *,
+  .success-art,
+  .success-art *,
+  .route-art *,
+  .wheel-art *,
+  .wheel-art .play-deco-wheel {
+    animation: none !important;
+    transition: none;
+  }
 }

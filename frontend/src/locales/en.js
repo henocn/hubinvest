@@ -54,7 +54,6 @@ export default {
     noToday: "Nothing is scheduled today.",
     empty: "The Hub programme will be published soon. In the meantime, discover the stands.",
     exploreStands: "Explore the stands",
-    standsReel: "The {{count}} Hub stands",
     playTitle: "Play and win at the Hub",
     playText: "Take the stands Challenge and spin the Wheel of opportunities: prizes are waiting for you at the API-ZF Stand.",
     now: "Happening now",

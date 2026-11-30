@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck } from 'lucide-react';
+import { SuccessArt } from './ServiceArt';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { publicErrorMessage } from '../lib/public-error';
@@ -65,7 +65,7 @@ export default function GuichetBooking({ guichet }) {
   if (booked) {
     return (
       <div className="investor-request-success" role="status">
-        <span><CalendarCheck size={23} /></span>
+        <SuccessArt kind="booked" />
         <div>
           <h2>{t('guichets.bookedTitle')}</h2>
           <p>{t('guichets.bookedText', { when: full.format(new Date(booked.startsAt)), place: booked.location })}</p>

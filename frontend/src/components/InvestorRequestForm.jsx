@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, BriefcaseBusiness } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { SuccessArt } from './ServiceArt';
 import { api } from '../lib/api';
 import { useTranslation } from 'react-i18next';
 import { publicErrorMessage } from '../lib/public-error';
@@ -48,7 +49,7 @@ export default function InvestorRequestForm({ guichet = 'project' }) {
   if (received) {
     return (
       <div className="investor-request-success" role="status">
-        <span><BriefcaseBusiness size={23} /></span>
+        <SuccessArt kind="request" />
         <div><h2>{t('investor.successTitle')}</h2><p>{t('investor.successText')}</p></div>
       </div>
     );
