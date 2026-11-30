@@ -156,6 +156,8 @@ export default function ChallengePage({ token, openWheel = false }) {
         <div className="play-games">
           <PlayCard
             tone="route"
+            featured
+            badge={t('play.featured')}
             title={t('play.routeTitle')}
             progress={hasPassport ? { done: passport.passageCount, total: passport.requiredPassages, shown: true } : { done: 0, total: 5, shown: false }}
             progressLabel={hasPassport ? t('challenge.progress', { count: passport.passageCount, total: passport.requiredPassages }) : undefined}
@@ -163,15 +165,17 @@ export default function ChallengePage({ token, openWheel = false }) {
               ? <p className="play-done"><Check size={18} aria-hidden="true" />{t('play.rewardDone')}</p>
               : passport.status === 'completed'
                 ? <button className="button button-primary play-claim" type="button" onClick={() => setScanner('desk')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
-                : <button className="button button-secondary" type="button" onClick={() => setScanner('stand')}><QrCode size={18} />{t('play.routeAction')}</button>)}
+                : <button className="button button-primary play-scan" type="button" onClick={() => setScanner('stand')}><QrCode size={18} />{t('play.routeAction')}</button>)}
           />
           <PlayCard
             tone="wheel"
+            compact
+            badge={t('play.bonus')}
             title={t('wheel.title')}
             action={hasPassport && (passport.prizes?.some((prize) => !prize.claimed)
               ? <button className="button button-primary play-claim" type="button" onClick={() => setScanner('desk')}><Package className="play-claim-box" size={20} aria-hidden="true" />{t('play.claim')}</button>
               : settings.wheelOpen
-                ? <button className="button button-primary" type="button" onClick={() => setWheelOpen(true)}><Disc3 size={18} />{t('play.wheelAction')}</button>
+                ? <button className="button button-secondary" type="button" onClick={() => setWheelOpen(true)}><Disc3 size={18} />{t('play.wheelAction')}</button>
                 : <p className="play-closed">{t('closed.wheel')}</p>)}
           />
         </div>

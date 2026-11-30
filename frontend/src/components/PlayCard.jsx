@@ -29,14 +29,18 @@ function Stamps({ done, total }) {
   );
 }
 
-// Pastille d'un jeu, réduite au minimum : un dessin (carte au trésor, petite roue qui tourne), les tampons du passeport, le titre, l'avancement
+// Pastille d'un jeu. Le Défi est « le grand jeu » (featured : toute la largeur, en tête, bouton rouge) ; la roue est
+// un « bonus » plus discret (compact : une ligne). Pastille réduite au minimum : un dessin (carte au trésor, petite roue qui tourne), les tampons du passeport, le titre, l'avancement
 // du Défi (X / Y) et l'action. Comment jouer : la fenêtre « Règles du jeu ».
-export default function PlayCard({ tone, title, progress, progressLabel, action }) {
+export default function PlayCard({ tone, title, progress, progressLabel, action, badge, featured = false, compact = false }) {
   return (
-    <article className={`play-game is-${tone}`}>
+    <article className={`play-game is-${tone}${featured ? ' is-featured' : ''}${compact ? ' is-compact' : ''}`}>
       {tone === 'wheel' ? <WheelArt><DecoWheel /></WheelArt> : <RouteArt />}
+      <div className="play-game-head">
+        {badge && <span className="play-badge">{badge}</span>}
+        <h2>{title}</h2>
+      </div>
       {progress && <Stamps done={progress.done} total={progress.total} />}
-      <h2>{title}</h2>
       {progress?.shown && <strong className="play-progress" aria-label={progressLabel}>{progress.done} / {progress.total}</strong>}
       {action}
     </article>

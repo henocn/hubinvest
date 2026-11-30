@@ -34,11 +34,14 @@ function useHubFormats(language) {
   };
 }
 
-// Indique si un élément du programme est terminé, en cours ou à venir.
+// Indique si un élément du programme est terminé, en cours ou à venir. Sans heure de fin, il dure 45 minutes, comme
+// dans « Aujourd'hui au Hub » (sinon il passait pour terminé dès son début et le bouton « Poser une question » manquait).
+const DEFAULT_DURATION = 45 * 60_000;
 function eventState(event, now) {
-  if (now < new Date(event.startsAt).getTime()) return 'next';
-  if (event.endsAt && now < new Date(event.endsAt).getTime()) return 'live';
-  return 'done';
+  const start = new Date(event.startsAt).getTime();
+  if (now < start) return 'next';
+  const end = event.endsAt ? new Date(event.endsAt).getTime() : start + DEFAULT_DURATION;
+  return now < end ? 'live' : 'done';
 }
 
 // Questions ouvertes pendant un direct (Studio, prise de parole, temps fort), comme côté serveur :

@@ -220,6 +220,8 @@ export default {
   },
   play: {
     title: "Deux jeux, des lots à gagner",
+    featured: "Le grand jeu",
+    bonus: "Bonus",
     welcome: "Bonne chance, {{name}}",
     identify: "S’identifier pour jouer",
     identifyTitle: "Identifiez-vous",

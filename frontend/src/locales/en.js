@@ -220,6 +220,8 @@ export default {
   },
   play: {
     title: "Two games, prizes to win",
+    featured: "The main game",
+    bonus: "Bonus",
     welcome: "Good luck, {{name}}",
     identify: "Sign in to play",
     identifyTitle: "Sign in",
