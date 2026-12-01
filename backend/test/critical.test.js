@@ -987,7 +987,7 @@ test('l’accueil sépare l’affiche, le programme du jour et les prochains ren
   assert.deepEqual(calls, [
     ['spotlight', '2026-10-15T00:00:00.000Z', '2026-10-16T00:00:00.000Z'],
     ['between', '2026-10-15T00:00:00.000Z', '2026-10-16T00:00:00.000Z', null],
-    ['between', '2026-10-16T00:00:00.000Z', null, 4],
+    ['between', '2026-10-16T00:00:00.000Z', null, 12],
   ]);
 });
 
@@ -1371,6 +1371,11 @@ test('les réglages refusent un stock négatif, le nombre d’étapes (fixe) et 
   assert.ok(settingsValidation.update.validate({ inconnu: true }).error);
   assert.ok(settingsValidation.update.validate({}).error);
   assert.equal(settingsValidation.update.validate({ wheelOpen: false, challengeRewardStock: 200 }).error, undefined);
+  // Chance de gagner à la roue : un pourcentage entier de 0 à 100, 20 % par défaut.
+  assert.ok(settingsValidation.update.validate({ wheelWinChance: 101 }).error);
+  assert.ok(settingsValidation.update.validate({ wheelWinChance: -1 }).error);
+  assert.equal(settingsValidation.update.validate({ wheelWinChance: 35 }).error, undefined);
+  assert.equal(settingsService.wheelWinChance(), 20);
 });
 
 test('un lot gagné ne se remet qu’une fois, et seulement s’il a été gagné', async (context) => {
