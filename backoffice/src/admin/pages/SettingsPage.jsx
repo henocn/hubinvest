@@ -167,6 +167,7 @@ export default function SettingsPage({ session, onLogout }) {
             </span>
           </form>
         )}
+        {settings && <SettingField settingKey="wheelWinChance" label="Chance de gagner par tour (%)" hint="Les cases ne changent pas (5 perdantes, 4 lots) ; jamais affiché sur le site" type="number" min="0" max="100" value={settings.wheelWinChance} saving={savingKey} saved={savedKey} onSave={save} />}
       </WheelSettings>}
     </main>
   );
