@@ -9,6 +9,7 @@ export default function WheelSegmentDrawer({ segment, token, onClose, onSaved })
     label: segment?.label || '',
     quantity: segment?.quantity ?? 0,
     isActive: segment?.isActive ?? true,
+    weight: segment?.weight ?? 1,
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export default function WheelSegmentDrawer({ segment, token, onClose, onSaved })
         kind: form.kind,
         label: form.label,
         isActive: form.isActive,
-        ...(isPrize && { quantity: Number(form.quantity) }),
+        ...(isPrize ? { quantity: Number(form.quantity) } : { weight: Number(form.weight) }),
       };
       const saved = isEditing
         ? await api.updateWheelSegment(token, segment.id, values)
@@ -46,6 +47,17 @@ export default function WheelSegmentDrawer({ segment, token, onClose, onSaved })
         <form onSubmit={submit} className="drawer-form">
           <label>Type<select value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })}><option value="prize">Lot à gagner</option><option value="lose">Case perdante</option></select></label>
           <label>Texte sur la roue<input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} maxLength={60} required autoFocus /></label>
+          {!isPrize && (
+            <label>Fréquence quand on perd
+              <select value={form.weight} onChange={(event) => setForm({ ...form, weight: event.target.value })}>
+                <option value={1}>Normale</option>
+                <option value={2}>2 fois plus souvent</option>
+                <option value={3}>3 fois plus souvent</option>
+                <option value={4}>4 fois plus souvent</option>
+                <option value={5}>5 fois plus souvent</option>
+              </select>
+            </label>
+          )}
           {isPrize && <label>Quantité totale<input type="number" min={segment?.awarded || 0} max={100000} step={1} value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} required /></label>}
           <label>Sur la roue<select value={form.isActive ? 'shown' : 'hidden'} onChange={(event) => setForm({ ...form, isActive: event.target.value === 'shown' })}><option value="shown">Affichée</option><option value="hidden">Masquée</option></select></label>
           {error && <p className="admin-form-error">{error}</p>}

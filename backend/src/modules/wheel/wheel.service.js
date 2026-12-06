@@ -113,14 +113,25 @@ const status = async ({ player }) => {
   return { spinsAllowed: allowed, spinsLeft, won };
 };
 
-// Tirage d'un tour : gagné avec la chance réglée au back office (wheelWinChance, 20 % par défaut), sinon perdu, puis une case au hasard
-// du bon genre parmi celles visibles. S'il n'y a que des lots ou que des cases perdantes, la case est prise parmi elles.
+// Fréquence d'une case : celle réglée pour une case perdante (1 à 5), 1 pour un lot.
+const weightOf = (segment) => (segment.kind === 'prize' ? 1 : Math.min(5, Math.max(1, Math.trunc(Number(segment.weight)) || 1)));
+
+// Une case au hasard dans la liste, chacune autant de fois que sa fréquence.
+const pickWeighted = (pool, randomIndex) => {
+  let ticket = randomIndex(pool.reduce((total, segment) => total + weightOf(segment), 0));
+  return pool.find((segment) => (ticket -= weightOf(segment)) < 0) || pool[pool.length - 1];
+};
+
+// Tirage d'un tour : gagné avec la chance réglée au back office (wheelWinChance, 20 % par défaut), sinon perdu, puis une
+// case du bon genre parmi celles visibles : un lot au hasard, ou une case perdante selon sa fréquence (« Dansez »
+// réglée à 3 sort trois fois plus souvent qu'une case à 1, sans être dupliquée). S'il n'y a que des lots ou que des
+// cases perdantes, la case est prise parmi elles.
 const drawSegment = (segments, randomIndex) => {
   const prizes = segments.filter((segment) => segment.kind === 'prize');
   const losing = segments.filter((segment) => segment.kind !== 'prize');
   let pool = segments;
   if (prizes.length && losing.length) pool = randomIndex(100) < settingsService.wheelWinChance() ? prizes : losing;
-  return pool[randomIndex(pool.length)];
+  return pickWeighted(pool, randomIndex);
 };
 
 // Tire une case parmi celles visibles : le tour est enregistré et le stock décompté dans la même transaction.

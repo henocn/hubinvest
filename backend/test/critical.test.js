@@ -1223,6 +1223,31 @@ test('la chance de gagner réglée décide du tirage, sans changer les cases de 
   assert.ok(!('wheelWinChance' in settingsService.publicSettings()));
 });
 
+test('une case perdante de fréquence 3 sort trois fois plus souvent, sans être dupliquée ni montrée au joueur', async (context) => {
+  const prize = { id: 'p1', kind: 'prize', label: 'Lot', quantity: 50, awarded: 0, isActive: true };
+  const losing = [
+    { id: 'l1', kind: 'lose', label: 'Presque !', quantity: null, awarded: 0, isActive: true, weight: 1 },
+    { id: 'l2', kind: 'lose', label: 'Dansez', quantity: null, awarded: 0, isActive: true, weight: 3 },
+    { id: 'l3', kind: 'lose', label: 'Souriez', quantity: null, awarded: 0, isActive: true },
+  ];
+  wheelSetup(context, { segments: [prize, ...losing], chance: 0, spins: 4 });
+
+  // Perdu à chaque fois ; la case perdante est tirée sur 1 + 3 + 1 = 5 billets : 0 → Presque, 1 à 3 → Dansez, 4 → Souriez.
+  const results = [];
+  for (const ticket of [0, 1, 3, 4]) {
+    const draws = [];
+    const outcome = await wheelService.spin({ player: PLAYER }, 'fr', (length) => { draws.push(length); return length === 5 ? ticket : 0; });
+    assert.deepEqual(draws.slice(-2), [100, 5]);
+    assert.equal(outcome.segments.filter((segment) => segment.id === 'l2').length, 1);
+    assert.ok(!('weight' in outcome.result));
+    results.push(outcome.result.id);
+  }
+  assert.deepEqual(results, ['l1', 'l2', 'l2', 'l3']);
+  const wheelValidation = require('../src/modules/wheel/wheel.validation');
+  assert.ok(wheelValidation.updateSegment.validate({ weight: 6 }).error);
+  assert.equal(wheelValidation.updateSegment.validate({ weight: 3 }).error, undefined);
+});
+
 test('le joueur a exactement le nombre de tours réglé, avec le même code à chaque tour', async (context) => {
   const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
   const { plays, codes } = wheelSetup(context, { segments: [lose], spins: 3 });

@@ -33,6 +33,12 @@ module.exports = (sequelize, DataTypes) =>
         defaultValue: true,
         field: 'is_active',
       },
+      // Fréquence d'une case perdante quand le tour est perdu (1 = normale, 3 = trois fois plus souvent).
+      weight: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
       position: {
         type: DataTypes.INTEGER,
         allowNull: false,

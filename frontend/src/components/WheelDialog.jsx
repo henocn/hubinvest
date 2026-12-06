@@ -8,13 +8,14 @@ import { api } from '../lib/api';
 import { publicErrorMessage } from '../lib/public-error';
 
 // Vitesses en degrés par seconde, comme une vraie roue de foire lancée à la main : elle démarre lourdement et prend
-// de la vitesse tant qu'on appuie (jusqu'à ~3,5 tours par seconde), garde son élan une fois lâchée, puis ralentit
-// longuement sous le frottement, l'aiguille claquant de plus en plus fort sur chaque case, et revient d'un poil en
-// arrière quand l'aiguille la retient.
+// de la vitesse tant qu'on appuie (jusqu'à 2 tours par seconde : au-delà, l'écran ne montre plus qu'un scintillement
+// de cases, la roue semble sauter ou tourner à l'envers), garde son élan une fois lâchée (sans à-coup : un lâcher
+// rapide la pousse en douceur jusqu'à l'élan minimal), puis ralentit longuement sous le frottement, l'aiguille
+// claquant de plus en plus fort sur chaque case, et revient d'un poil en arrière quand l'aiguille la retient.
 const START_SPEED = 90;
-const MAX_SPEED = 1260;
-const ACCELERATION = 1500;
-const RELEASE_SPEED = 720;
+const MAX_SPEED = 720;
+const ACCELERATION = 900;
+const RELEASE_SPEED = 480;
 // Courbe de ralentissement : vitesse qui décroît comme (1 - p)^(DECAY - 1), longue fin au ralenti.
 const DECAY = 2.6;
 const MIN_STOP = 5.6;
@@ -81,9 +82,11 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
     const crossed = Math.floor(state.angle / slice);
     if (crossed !== state.crossed) {
       state.crossed = crossed;
-      if (!reducedMotion()) {
-        const kick = Math.max(8, Math.min(30, 34 - state.speed / 40));
-        pointerRef.current?.animate(
+      if (!reducedMotion() && pointerRef.current) {
+        // Un seul coup à la fois : à pleine vitesse, les coups empilés faisaient trembler l'aiguille en tous sens.
+        state.kick?.cancel();
+        const kick = Math.max(6, Math.min(26, 30 - state.speed / 30));
+        state.kick = pointerRef.current.animate(
           [{ transform: 'translateX(-50%) rotate(0deg)' }, { transform: `translateX(-50%) rotate(-${kick}deg)`, offset: 0.25 }, { transform: `translateX(-50%) rotate(${kick * 0.18}deg)`, offset: 0.7 }, { transform: 'translateX(-50%) rotate(0deg)' }],
           { duration: Math.min(260, Math.max(70, 12000 / Math.max(state.speed, 1))), easing: 'ease-out' },
         );
@@ -111,7 +114,7 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
   // Lance le ralentissement : vers la case tirée si le serveur a répondu, sinon un simple arrêt en cas d'erreur.
   const startStopping = useCallback((now) => {
     const state = motion.current;
-    const speed = Math.max(state.speed, RELEASE_SPEED);
+    const speed = Math.max(state.speed, START_SPEED);
     const minDuration = reducedMotion() ? 0.9 : MIN_STOP;
     let distance = (speed * 1.1) / DECAY;
     let overshoot = 0;
@@ -140,8 +143,10 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
       state.angle += state.speed * elapsed;
       if (state.response?.error) startStopping(now);
     } else if (state.phase === 'coasting') {
+      // Lâchée trop tôt : la roue finit de prendre son élan en douceur avant de ralentir.
+      if (state.speed < RELEASE_SPEED) state.speed = Math.min(RELEASE_SPEED, state.speed + ACCELERATION * elapsed);
       state.angle += state.speed * elapsed;
-      if (state.response) startStopping(now);
+      if (state.response && state.speed >= RELEASE_SPEED) startStopping(now);
     }
 
     if (state.phase === 'stopping') {
@@ -194,7 +199,6 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
   const release = () => {
     const state = motion.current;
     if (state.phase !== 'holding') return;
-    state.speed = Math.max(state.speed, RELEASE_SPEED);
     state.phase = 'coasting';
   };
 
