@@ -21,6 +21,8 @@ const fields = {
   label: Joi.string().trim().min(1).max(60),
   quantity: Joi.number().integer().min(0).max(100000).allow(null),
   isActive: Joi.boolean(),
+  // Fréquence d'une case perdante : de 1 (normale) à 5 (cinq fois plus souvent).
+  weight: Joi.number().integer().min(1).max(5),
 };
 
 const createSegment = Joi.object({

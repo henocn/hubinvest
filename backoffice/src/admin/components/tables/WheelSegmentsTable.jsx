@@ -16,7 +16,8 @@ export default function WheelSegmentsTable({ selection, segments, query, onEdit,
           const isPrize = segment.kind === 'prize';
           const notStocked = isPrize && !segment.quantity;
           const soldOut = isPrize && segment.isActive && !notStocked && segment.remaining === 0;
-          const note = !segment.isActive ? ' · masquée' : notStocked ? ' · quantité à saisir' : soldOut ? ' · épuisé' : '';
+          const often = !isPrize && segment.weight > 1 ? ` · ${segment.weight} fois plus souvent` : '';
+          const note = !segment.isActive ? ' · masquée' : notStocked ? ' · quantité à saisir' : soldOut ? ' · épuisé' : often;
           return (
             <tr key={segment.id} className={`wheel-row${!segment.isActive || notStocked ? ' is-hidden' : ''}${soldOut ? ' is-sold-out' : ''}`}><SelectCell selection={selection} id={segment.id} />
               <td className="activity-cell"><strong>{segment.label}</strong><small>{isPrize ? 'Lot' : 'Case perdante'}{note}</small></td>
