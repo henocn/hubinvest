@@ -2182,8 +2182,19 @@
 }
 
 /* Fenêtre de la roue : la roue, puis le champ du code. */
+/* La fenêtre de la roue ne doit jamais bouger pendant le tour : rien ne dépasse sur les côtés, la place de la barre
+   de défilement est réservée, et la phrase sous la roue garde toujours la même hauteur (deux lignes), qu'elle dise
+   « Appuyez… » ou « Relâchez… ». */
 .wheel-dialog {
   width: min(100%, 440px);
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.wheel-dialog .wheel-hint {
+  min-height: 3em;
+  display: grid;
+  place-items: center;
 }
 
 .wheel-dialog > header {
@@ -2242,8 +2253,12 @@
   filter: drop-shadow(0 2px 2px rgba(15, 24, 34, 0.35));
 }
 
+/* Le disque est un carré qui tourne : en biais, ses coins dépassaient du cadre et faisaient apparaître puis
+   disparaître des barres de défilement dans la fenêtre, qui sautait à chaque quart de tour. Il reste dans son rond. */
 .wheel-face {
   position: relative;
+  overflow: hidden;
+  border-radius: 50%;
 }
 
 .wheel-disc {
