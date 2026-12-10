@@ -67,6 +67,8 @@ module.exports = (sequelize, DataTypes) =>
         type: DataTypes.JSONB,
         allowNull: true,
       },
+      // Joueur (roue, Défi) identifié sur le téléphone qui a envoyé la demande : un tour de roue de plus par guichet.
+      passportId: { type: DataTypes.UUID, allowNull: true, field: 'passport_id' },
       // Interlocuteur nommé de l'API-ZF qui relance l'investisseur.
       contactUserId: {
         type: DataTypes.UUID,

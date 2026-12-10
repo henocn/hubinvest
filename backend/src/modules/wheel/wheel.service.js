@@ -29,8 +29,8 @@ const arrange = (segments) => {
 
 const publicSegment = (segment) => ({ id: segment.id, kind: segment.kind, label: segment.label });
 
-// Une partie : toutes les cases perdantes actives et 4 lots tirés au hasard parmi ceux qui restent (on peut en régler
-// jusqu'à une vingtaine ; seuls 4 apparaissent sur la roue, différents d'une partie à l'autre).
+// Une partie : toutes les cases perdantes actives et 4 lots parmi ceux qui restent, tirés selon leur stock (on peut en
+// régler jusqu'à une vingtaine ; seuls 4 apparaissent sur la roue, différents d'une partie à l'autre).
 const PRIZES_PER_WHEEL = 4;
 
 const shuffle = (items, randomIndex) => {
@@ -42,9 +42,26 @@ const shuffle = (items, randomIndex) => {
   return list;
 };
 
+// Les lots de la partie, choisis selon le stock restant du moment : un lot dont il reste 50 exemplaires apparaît dix
+// fois plus souvent qu'un lot dont il en reste 5 (les lots rares deviennent des gros lots, les stocks s'écoulent
+// ensemble). Recalculé à chaque roue : un lot gagné apparaît un peu moins, un lot réapprovisionné aussitôt plus.
+const pickByStock = (prizes, count, randomIndex) => {
+  const pool = [...prizes];
+  const picked = [];
+  // Assez de place pour tous les lots : rien à choisir.
+  if (pool.length <= count) return shuffle(pool, randomIndex);
+  while (picked.length < count && pool.length) {
+    let ticket = randomIndex(pool.reduce((total, segment) => total + remainingOf(segment), 0));
+    const index = pool.findIndex((segment) => (ticket -= remainingOf(segment)) < 0);
+    picked.push(pool.splice(index < 0 ? pool.length - 1 : index, 1)[0]);
+  }
+  // Places sur la roue mélangées : les lots les plus fournis ne sont pas toujours les premiers.
+  return shuffle(picked, randomIndex);
+};
+
 const pickWheel = (segments, randomIndex = crypto.randomInt) => {
   const drawable = segments.filter(isDrawable);
-  const prizes = shuffle(drawable.filter((segment) => segment.kind === 'prize'), randomIndex).slice(0, PRIZES_PER_WHEEL);
+  const prizes = pickByStock(drawable.filter((segment) => segment.kind === 'prize'), PRIZES_PER_WHEEL, randomIndex);
   return arrange([...drawable.filter((segment) => segment.kind === 'lose'), ...prizes]);
 };
 
@@ -83,14 +100,17 @@ const generateCodeValue = () => Array.from({ length: CODE_LENGTH }, () => CODE_A
 // Joueur identifié et tours qu'il lui reste. Le nombre de tours (réglage « tours par joueur ») vaut pour la personne :
 // les tours joués sous un autre compte avec le même e-mail ou le même téléphone comptent aussi.
 // Un lot gagné pas encore récupéré bloque la roue (il faut d'abord passer au comptoir). Chaque lot récupéré au
-// comptoir (lot de la roue ou récompense du Défi) donne un tour de plus, et le joueur peut gagner encore.
+// comptoir (lot de la roue ou récompense du Défi) donne un tour de plus, et le joueur peut gagner encore. Chaque guichet
+// de l'API-ZF où il a laissé son projet depuis le site donne aussi un tour de plus (une fois par guichet).
 const playerTurns = async (player, transaction) => {
   const passport = await wheelRepository.findPlayerForUpdate(player, transaction);
   if (!passport) throw new AppError(422, 'WHEEL_PLAYER_REQUIRED', 'Identifiez-vous avant de jouer.');
   const plays = (await wheelRepository.findPlayerPlays(passport, transaction)).map(plain);
   const prizes = plays.filter((play) => play.resultKind === 'prize');
   const pending = prizes.find((play) => !play.claimedAt);
-  const bonus = prizes.filter((play) => play.claimedAt).length + await wheelRepository.countRedeemedRewards(passport, transaction);
+  const bonus = prizes.filter((play) => play.claimedAt).length
+    + await wheelRepository.countRedeemedRewards(passport, transaction)
+    + await wheelRepository.countGuichetProjects(passport, transaction);
   const allowed = settingsService.wheelSpinsPerPlayer() + bonus;
   const won = pending ? { code: pending.wheelCode?.code || null, label: pending.resultLabel } : null;
   return { passport, allowed, won, spinsLeft: won ? 0 : Math.max(allowed - plays.length, 0) };
@@ -345,6 +365,7 @@ module.exports = {
   updateSegment,
   removeSegment,
   arrange,
+  pickWheel,
   isDrawable,
   normalizeCode,
   findPrize,

@@ -110,6 +110,7 @@ const createPublic = async (values, language = 'fr') => {
   settingsService.assertOpen('investorDeskOpen');
   const investorRequest = await investorRequestRepository.create({
     ...contactValues(values),
+    passportId: await investorRequestRepository.findPlayerId(values.player),
     source: 'callback',
     language,
     consentApizf: true,
@@ -143,7 +144,7 @@ const book = async (values, language = 'fr') => {
   let created;
   try {
     created = await investorRequestRepository.createWithMeeting(
-      { ...contactValues(values), source: 'online_booking', language, consentApizf: true, consentCapturedAt: new Date() },
+      { ...contactValues(values), passportId: await investorRequestRepository.findPlayerId(values.player), source: 'online_booking', language, consentApizf: true, consentCapturedAt: new Date() },
       { startsAt: new Date(start), guichet: values.guichet, location: guichetLocation(values.guichet, language) },
     );
   } catch (error) {

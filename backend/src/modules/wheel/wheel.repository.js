@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { sequelize, WheelSegment, WheelCode, WheelPlay, User, ChallengePassport } = require('../../models');
+const { sequelize, WheelSegment, WheelCode, WheelPlay, User, ChallengePassport, InvestorRequest } = require('../../models');
 
 const segmentOrder = [['position', 'ASC'], ['createdAt', 'ASC']];
 
@@ -70,6 +70,19 @@ const findPlayerPlays = (passport, transaction) => {
 
 // Récompenses du Défi déjà récupérées au comptoir par la personne : chacune donne un tour de roue de plus.
 const countRedeemedRewards = (passport, transaction) => ChallengePassport.count({ where: { [Op.and]: [samePerson(passport), { status: 'redeemed' }] }, transaction });
+
+// Guichets de l'API-ZF où la personne a laissé son projet depuis le site (demande envoyée de ce téléphone, ou avec le même
+// e-mail ou téléphone) : chaque guichet donne un tour de roue de plus, une fois.
+const countGuichetProjects = async (passport, transaction) => {
+  const players = await ChallengePassport.findAll({ where: samePerson(passport), attributes: ['id', 'email', 'phone'], transaction });
+  const emails = [...new Set(players.map((player) => player.email?.trim().toLowerCase()).filter(Boolean))];
+  const phones = [...new Set(players.map((player) => player.phone?.trim()).filter(Boolean))];
+  const same = [{ passportId: players.map((player) => player.id) }];
+  if (emails.length) same.push({ email: emails });
+  if (phones.length) same.push({ phone: phones });
+  const requests = await InvestorRequest.findAll({ where: { [Op.or]: same }, attributes: ['guichet'], transaction });
+  return new Set(requests.map((request) => request.guichet)).size;
+};
 
 // Code déjà attribué au joueur (celui de son premier tour).
 const findPlayerCode = async (passportId, transaction) => {
@@ -164,4 +177,5 @@ module.exports = {
   countPlayed,
   findPassportPrizes,
   countRedeemedRewards,
+  countGuichetProjects,
 };

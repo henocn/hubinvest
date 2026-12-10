@@ -1142,7 +1142,7 @@ const PASSPORTS = {
   [OTHER_PLAYER]: { id: 'passport-c', email: null, phone: '+22890000001' },
   ['d'.repeat(64)]: { id: 'passport-d', email: 'd@example.com', phone: null },
 };
-const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, redeemed = 0 }) => {
+const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, redeemed = 0, guichets = 0 }) => {
   const codes = [];
   context.mock.method(settingsService, 'wheelSpinsPerPlayer', () => spins);
   context.mock.method(settingsService, 'wheelWinChance', () => chance);
@@ -1163,6 +1163,7 @@ const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, red
   context.mock.method(wheelRepository, 'recordAward', async (segment) => { segment.awarded += 1; });
   context.mock.method(wheelRepository, 'createPlay', async (values) => { plays.push(values); return values; });
   context.mock.method(wheelRepository, 'countRedeemedRewards', async () => (typeof redeemed === 'function' ? redeemed() : redeemed));
+  context.mock.method(wheelRepository, 'countGuichetProjects', async () => (typeof guichets === 'function' ? guichets() : guichets));
   return { plays, codes };
 };
 
@@ -1225,6 +1226,25 @@ test('la récompense du Défi récupérée au comptoir donne un tour de roue de 
   assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 0);
   redeemed = 1;
   assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 1);
+});
+
+test('chaque guichet où le joueur laisse son projet depuis le site lui donne un tour de roue de plus', async (context) => {
+  const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
+  let guichets = 0;
+  wheelSetup(context, { segments: [lose], spins: 1, guichets: () => guichets });
+  await wheelService.spin({ player: PLAYER }, 'fr', () => 0);
+  assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 0);
+  guichets = 2;
+  assert.deepEqual(await wheelService.status({ player: PLAYER }), { spinsAllowed: 3, spinsLeft: 2, won: null });
+});
+
+test('la demande envoyée au guichet garde le lien personnel du joueur, et reste valable sans lui', () => {
+  const { createPublic, book } = require('../src/modules/investor-request/investor-request.validation');
+  const values = { fullName: 'Ama K', email: 'ama@example.com', projectSummary: 'Une usine de jus à Kara', consentApizf: true };
+  assert.equal(createPublic.validate({ ...values, player: 'ab12' }).value.player, 'ab12');
+  assert.equal(createPublic.validate(values).error, undefined);
+  assert.ok(createPublic.validate({ ...values, player: '<script>' }).error);
+  assert.equal(book.validate({ ...values, guichet: 'project', startsAt: new Date().toISOString(), player: 'ab12' }).error, undefined);
 });
 
 test('la chance de gagner réglée décide du tirage, sans changer les cases de la roue', async (context) => {
@@ -2259,7 +2279,7 @@ test('compte rendu B2B : une prochaine étape datée crée une relance B2B, sans
   assert.deepEqual(added, [{ proposalId: 'prop-9', dueAt, reason: 'Envoyer le devis' }]);
 });
 
-test('roue : toutes les cases perdantes et 4 lots tirés au hasard ; le tirage se fait sur la roue affichée', async (context) => {
+test('roue : toutes les cases perdantes et 4 lots tirés selon le stock ; le tirage se fait sur la roue affichée', async (context) => {
   const lose = Array.from({ length: 5 }, (_, index) => ({ id: crypto.randomUUID(), kind: 'lose', label: `Perdu ${index + 1}`, quantity: null, awarded: 0, isActive: true }));
   const prizes = Array.from({ length: 12 }, (_, index) => ({ id: crypto.randomUUID(), kind: 'prize', label: `Lot ${index + 1}`, quantity: 5, awarded: 0, isActive: true }));
   const segments = [...lose, ...prizes];
@@ -2283,5 +2303,24 @@ test('roue : toutes les cases perdantes et 4 lots tirés au hasard ; le tirage s
   const fallback = await wheelService.spin({ player: PLAYER, wheel: [prizes[0].id, crypto.randomUUID()] }, 'fr', () => 0);
   assert.equal(fallback.segments.length, 9);
   assert.equal(fallback.segments.filter((segment) => segment.kind === 'lose').length, 5);
+});
+
+test('roue : les 4 lots affichés sont tirés selon le stock restant, les lots rares apparaissent moins', () => {
+  const lose = [{ id: 'perdu', kind: 'lose', label: 'Perdu', quantity: null, awarded: 0, isActive: true }];
+  const common = Array.from({ length: 4 }, (_, index) => ({ id: `courant-${index}`, kind: 'prize', label: 'Courant', quantity: 40, awarded: 10, isActive: true }));
+  const rare = Array.from({ length: 8 }, (_, index) => ({ id: `rare-${index}`, kind: 'prize', label: 'Rare', quantity: 3, awarded: 2, isActive: true }));
+  const soldOut = { id: 'epuise', kind: 'prize', label: 'Épuisé', quantity: 5, awarded: 5, isActive: true };
+  const counts = { common: 0, rare: 0 };
+  for (let round = 0; round < 400; round += 1) {
+    const wheel = wheelService.pickWheel([...lose, ...rare, soldOut, ...common]);
+    const prizes = wheel.filter((segment) => segment.kind === 'prize');
+    assert.equal(wheel.length, 5);
+    assert.equal(new Set(prizes.map((segment) => segment.id)).size, 4);
+    assert.ok(!prizes.some((segment) => segment.id === 'epuise'));
+    prizes.forEach((segment) => { counts[segment.id.startsWith('rare') ? 'rare' : 'common'] += 1; });
+  }
+  // Au hasard uniforme, les 8 lots rares feraient les deux tiers des lots affichés ; tirés selon le stock (1 contre 30),
+  // ils restent une petite minorité.
+  assert.ok(counts.rare / (counts.rare + counts.common) < 0.2, JSON.stringify(counts));
 });
 

@@ -163,6 +163,7 @@ export default {
     slot: "Créneau",
     confirm: "Réserver ce rendez-vous",
     noSlot: "Aucun créneau libre pour le moment. Demandez plutôt à être recontacté.",
+    bonusPromise: "Laissez votre projet à un guichet : 1 tour de roue offert (un par guichet).",
     bookedTitle: "Rendez-vous réservé",
     bookedText: "Nous vous attendons le {{when}}, {{place}}, sauf si vous recevez un e-mail de modification ou d’annulation.",
     errors: { taken: "Ce créneau vient d’être réservé. Choisissez-en un autre.", invalid: "Ce créneau n’est plus proposé. Choisissez-en un autre." },
@@ -323,7 +324,7 @@ export default {
     route3: "C’est gagné : votre récompense vous attend !",
     wheel1_one: "Appuyez sur la roue, lâchez quand vous voulez : vous avez 1 tour.",
     wheel1_other: "Appuyez sur la roue, lâchez quand vous voulez : vous avez {{count}} tours.",
-    wheel2: "Un lot gagné ? Il vous attend, et une fois récupéré, un tour de plus vous est offert !",
+    wheel2: "Un lot gagné ? Il vous attend, et une fois récupéré, un tour de plus vous est offert ! Laissez aussi votre projet à un guichet de l’API-ZF : encore un tour.",
     note: "Tout se récupère au Stand API-ZF, pavillon de l’Oti : touchez « Récupérer », puis scannez le QR du comptoir.",
   },
   wheel: {

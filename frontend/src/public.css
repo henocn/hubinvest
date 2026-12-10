@@ -5617,3 +5617,24 @@ main h1:not(.sr-only)::before {
   color: #fff;
   background: #005b3f;
 }
+
+/* Guichets : le tour de roue offert pour un projet laissé, annoncé en haut et rappelé après l'envoi. */
+.guichet-bonus-promise {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  color: #0f1822;
+  font-weight: 700;
+  background: #ffcf15;
+}
+
+.guichet-bonus-promise svg {
+  flex: none;
+}
+
+.guichet-bonus-link {
+  margin-top: 14px;
+}

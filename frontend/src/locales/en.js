@@ -163,6 +163,7 @@ export default {
     slot: "Time slot",
     confirm: "Book this meeting",
     noSlot: "No free slot at the moment. Ask to be called back instead.",
+    bonusPromise: "Leave your project at a desk: 1 free wheel spin (one per desk).",
     bookedTitle: "Meeting booked",
     bookedText: "We look forward to seeing you on {{when}}, {{place}}, unless you receive an email changing or cancelling it.",
     errors: { taken: "This slot has just been booked. Please choose another one.", invalid: "This slot is no longer available. Please choose another one." },
@@ -323,7 +324,7 @@ export default {
     route3: "You win: your reward is waiting for you!",
     wheel1_one: "Press the wheel and let go whenever you like: you have 1 spin.",
     wheel1_other: "Press the wheel and let go whenever you like: you have {{count}} spins.",
-    wheel2: "Won a prize? It is waiting for you, and once collected, you get one more free spin!",
+    wheel2: "Won a prize? It is waiting for you, and once collected, you get one more free spin! Leave your project at an API-ZF desk too: one more spin.",
     note: "Everything is collected at the API-ZF Stand, Oti Pavilion: tap “Collect”, then scan the counter QR code.",
   },
   wheel: {
