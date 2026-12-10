@@ -1,6 +1,9 @@
 const { Op } = require('sequelize');
-const { InvestorRequest, InvestorFollowUp, InvestorMeeting, User, sequelize } = require('../../models');
+const { InvestorRequest, InvestorFollowUp, InvestorMeeting, User, ChallengePassport, sequelize } = require('../../models');
 const { apizfTeamQuery } = require('../../shared/access');
+
+// Joueur (roue, Défi) identifié par son lien personnel, pour lui rattacher sa demande au guichet.
+const findPlayerId = async (token) => (token ? (await ChallengePassport.findOne({ where: { token }, attributes: ['id'] }))?.id || null : null);
 
 const person = ['id', 'firstName', 'lastName'];
 const contactUserInclude = { model: User, as: 'contactUser', attributes: person, required: false };
@@ -86,6 +89,7 @@ const countOverdue = (classification = 'A') => InvestorRequest.count({
 });
 
 module.exports = {
+  findPlayerId,
   findAll,
   findById,
   findDetail,

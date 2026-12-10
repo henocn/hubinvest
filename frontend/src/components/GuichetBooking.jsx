@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SuccessArt } from './ServiceArt';
 import { useTranslation } from 'react-i18next';
+import { readChallengePassportToken } from '../lib/challenge-passport-store';
+import GuichetBonusLink from './GuichetBonusLink';
 import { api } from '../lib/api';
 import { publicErrorMessage } from '../lib/public-error';
 import { isValidPhone, toInternationalPhone } from '../lib/phone';
@@ -49,7 +51,7 @@ export default function GuichetBooking({ guichet }) {
     setSaving(true);
     setError('');
     try {
-      setBooked(await api.bookGuichet({ ...form, phone: toInternationalPhone(form.phone), guichet, startsAt: chosen, consentApizf: true }));
+      setBooked(await api.bookGuichet({ ...form, phone: toInternationalPhone(form.phone), guichet, startsAt: chosen, player: readChallengePassportToken() || null, consentApizf: true }));
     } catch (requestError) {
       setError(publicErrorMessage(t, requestError));
       if (requestError.code === 'GUICHET_SLOT_TAKEN' || requestError.code === 'GUICHET_SLOT_INVALID') {
@@ -69,6 +71,7 @@ export default function GuichetBooking({ guichet }) {
         <div>
           <h2>{t('guichets.bookedTitle')}</h2>
           <p>{t('guichets.bookedText', { when: full.format(new Date(booked.startsAt)), place: booked.location })}</p>
+          <GuichetBonusLink />
         </div>
       </div>
     );

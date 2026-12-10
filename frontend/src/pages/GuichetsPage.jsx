@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Disc3 } from 'lucide-react';
 import { useSiteSettings } from '../lib/settings';
 import GuichetBooking from '../components/GuichetBooking';
 import InvestorRequestForm from '../components/InvestorRequestForm';
@@ -29,7 +30,8 @@ export default function GuichetsPage({ mode = 'book' }) {
         <Link to="/guichets" className={mode === 'book' ? 'is-active' : ''} aria-current={mode === 'book' ? 'page' : undefined}><ModeArt mode="book" />{t('home.book')}</Link>
         <Link to="/guichets/rappel" className={mode === 'callback' ? 'is-active' : ''} aria-current={mode === 'callback' ? 'page' : undefined}><ModeArt mode="callback" />{t('home.callBack')}</Link>
       </nav>
-      {!settings.investorDeskOpen ? <p className="public-message is-closed">{t('closed.investor')}</p> : (
+      {!settings.investorDeskOpen ? <p className="public-message is-closed">{t('closed.investor')}</p> : (<>
+        <p className="guichet-bonus-promise"><Disc3 size={20} aria-hidden="true" /><span>{t('guichets.bonusPromise')}</span></p>
         <section className="investor-request-panel booking-panel" ref={panelRef}>
           {!guichet ? (
             <div className="guichet-choice" role="group" aria-labelledby="guichet-choice-title">
@@ -50,7 +52,7 @@ export default function GuichetsPage({ mode = 'book' }) {
             </>
           )}
         </section>
-      )}
+      </>)}
     </main>
   );
 }

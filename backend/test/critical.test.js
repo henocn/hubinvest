@@ -1142,7 +1142,7 @@ const PASSPORTS = {
   [OTHER_PLAYER]: { id: 'passport-c', email: null, phone: '+22890000001' },
   ['d'.repeat(64)]: { id: 'passport-d', email: 'd@example.com', phone: null },
 };
-const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, redeemed = 0 }) => {
+const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, redeemed = 0, guichets = 0 }) => {
   const codes = [];
   context.mock.method(settingsService, 'wheelSpinsPerPlayer', () => spins);
   context.mock.method(settingsService, 'wheelWinChance', () => chance);
@@ -1163,6 +1163,7 @@ const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, red
   context.mock.method(wheelRepository, 'recordAward', async (segment) => { segment.awarded += 1; });
   context.mock.method(wheelRepository, 'createPlay', async (values) => { plays.push(values); return values; });
   context.mock.method(wheelRepository, 'countRedeemedRewards', async () => (typeof redeemed === 'function' ? redeemed() : redeemed));
+  context.mock.method(wheelRepository, 'countGuichetProjects', async () => (typeof guichets === 'function' ? guichets() : guichets));
   return { plays, codes };
 };
 
@@ -1225,6 +1226,25 @@ test('la récompense du Défi récupérée au comptoir donne un tour de roue de 
   assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 0);
   redeemed = 1;
   assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 1);
+});
+
+test('chaque guichet où le joueur laisse son projet depuis le site lui donne un tour de roue de plus', async (context) => {
+  const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
+  let guichets = 0;
+  wheelSetup(context, { segments: [lose], spins: 1, guichets: () => guichets });
+  await wheelService.spin({ player: PLAYER }, 'fr', () => 0);
+  assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 0);
+  guichets = 2;
+  assert.deepEqual(await wheelService.status({ player: PLAYER }), { spinsAllowed: 3, spinsLeft: 2, won: null });
+});
+
+test('la demande envoyée au guichet garde le lien personnel du joueur, et reste valable sans lui', () => {
+  const { createPublic, book } = require('../src/modules/investor-request/investor-request.validation');
+  const values = { fullName: 'Ama K', email: 'ama@example.com', projectSummary: 'Une usine de jus à Kara', consentApizf: true };
+  assert.equal(createPublic.validate({ ...values, player: 'ab12' }).value.player, 'ab12');
+  assert.equal(createPublic.validate(values).error, undefined);
+  assert.ok(createPublic.validate({ ...values, player: '<script>' }).error);
+  assert.equal(book.validate({ ...values, guichet: 'project', startsAt: new Date().toISOString(), player: 'ab12' }).error, undefined);
 });
 
 test('la chance de gagner réglée décide du tirage, sans changer les cases de la roue', async (context) => {

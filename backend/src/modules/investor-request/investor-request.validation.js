@@ -16,11 +16,14 @@ const person = {
   projectSummary: Joi.string().trim().min(10).max(6000).required(),
 };
 
+// Lien personnel du joueur identifié sur ce téléphone (roue, Défi) : sa demande lui offre un tour de roue.
+const player = Joi.string().trim().hex().max(128).allow('', null);
+
 // « Être recontacté » depuis le site.
-const createPublic = Joi.object({ ...person, consentApizf: Joi.boolean().valid(true).required() });
+const createPublic = Joi.object({ ...person, player, consentApizf: Joi.boolean().valid(true).required() });
 
 // « Prendre rendez-vous » à un guichet depuis le site : un créneau proposé.
-const book = Joi.object({ ...person, projectSummary: Joi.string().trim().max(6000).allow('', null), guichet: guichet.required(), startsAt: Joi.date().iso().required(), consentApizf: Joi.boolean().valid(true).required() });
+const book = Joi.object({ ...person, player, projectSummary: Joi.string().trim().max(6000).allow('', null), guichet: guichet.required(), startsAt: Joi.date().iso().required(), consentApizf: Joi.boolean().valid(true).required() });
 const slotsQuery = Joi.object({ guichet: guichet.required() });
 
 // Passage au guichet ou appel, saisi par l'équipe de l'API-ZF.

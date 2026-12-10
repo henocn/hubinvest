@@ -100,14 +100,17 @@ const generateCodeValue = () => Array.from({ length: CODE_LENGTH }, () => CODE_A
 // Joueur identifié et tours qu'il lui reste. Le nombre de tours (réglage « tours par joueur ») vaut pour la personne :
 // les tours joués sous un autre compte avec le même e-mail ou le même téléphone comptent aussi.
 // Un lot gagné pas encore récupéré bloque la roue (il faut d'abord passer au comptoir). Chaque lot récupéré au
-// comptoir (lot de la roue ou récompense du Défi) donne un tour de plus, et le joueur peut gagner encore.
+// comptoir (lot de la roue ou récompense du Défi) donne un tour de plus, et le joueur peut gagner encore. Chaque guichet
+// de l'API-ZF où il a laissé son projet depuis le site donne aussi un tour de plus (une fois par guichet).
 const playerTurns = async (player, transaction) => {
   const passport = await wheelRepository.findPlayerForUpdate(player, transaction);
   if (!passport) throw new AppError(422, 'WHEEL_PLAYER_REQUIRED', 'Identifiez-vous avant de jouer.');
   const plays = (await wheelRepository.findPlayerPlays(passport, transaction)).map(plain);
   const prizes = plays.filter((play) => play.resultKind === 'prize');
   const pending = prizes.find((play) => !play.claimedAt);
-  const bonus = prizes.filter((play) => play.claimedAt).length + await wheelRepository.countRedeemedRewards(passport, transaction);
+  const bonus = prizes.filter((play) => play.claimedAt).length
+    + await wheelRepository.countRedeemedRewards(passport, transaction)
+    + await wheelRepository.countGuichetProjects(passport, transaction);
   const allowed = settingsService.wheelSpinsPerPlayer() + bonus;
   const won = pending ? { code: pending.wheelCode?.code || null, label: pending.resultLabel } : null;
   return { passport, allowed, won, spinsLeft: won ? 0 : Math.max(allowed - plays.length, 0) };

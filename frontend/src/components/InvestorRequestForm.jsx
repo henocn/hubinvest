@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react';
 import { SuccessArt } from './ServiceArt';
 import { api } from '../lib/api';
 import { useTranslation } from 'react-i18next';
+import { readChallengePassportToken } from '../lib/challenge-passport-store';
+import GuichetBonusLink from './GuichetBonusLink';
 import { publicErrorMessage } from '../lib/public-error';
 import PhoneField from './PhoneField';
 import { isValidPhone, toInternationalPhone } from '../lib/phone';
@@ -37,7 +39,7 @@ export default function InvestorRequestForm({ guichet = 'project' }) {
     setLoading(true);
     setError('');
     try {
-      await api.createInvestorRequest({ ...form, guichet, phone: toInternationalPhone(form.phone), consentApizf: true });
+      await api.createInvestorRequest({ ...form, guichet, phone: toInternationalPhone(form.phone), player: readChallengePassportToken() || null, consentApizf: true });
       setReceived(true);
     } catch (requestError) {
       setError(publicErrorMessage(t, requestError));
@@ -50,7 +52,7 @@ export default function InvestorRequestForm({ guichet = 'project' }) {
     return (
       <div className="investor-request-success" role="status">
         <SuccessArt kind="request" />
-        <div><h2>{t('investor.successTitle')}</h2><p>{t('investor.successText')}</p></div>
+        <div><h2>{t('investor.successTitle')}</h2><p>{t('investor.successText')}</p><GuichetBonusLink /></div>
       </div>
     );
   }
