@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gift, Heart, Package, PartyPopper, RotateCcw } from 'lucide-react';
+import { Gift, Heart, Package, PartyPopper, QrCode, RotateCcw } from 'lucide-react';
 import Confetti from './Confetti';
 import PublicDialog from './PublicDialog';
 import WheelOfFortune from './WheelOfFortune';
@@ -37,7 +37,9 @@ const stopDistance = (angle, speed, target, minDuration) => {
 // Sans code : le joueur identifié voit la roue et la fait tourner en appuyant dessus, autant de tours que le réglage
 // du back office (« Tours de roue par joueur »), comptés par le serveur.
 // onClaim : ouvre le lecteur du QR du comptoir pour récupérer le lot, directement depuis cette fenêtre.
-export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) {
+// onChallenge : la partie de roue finie (lot gagné ou tours épuisés), invite à jouer au Défi s'il reste à faire
+// (beaucoup de joueurs ne faisaient que la roue) ; le bouton ouvre le lecteur du QR d'un stand.
+export default function WheelDialog({ player, onClose, onPlayerLost, onClaim, onChallenge }) {
   const { t, i18n } = useTranslation();
   const [segments, setSegments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -218,6 +220,7 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
   motion.current.count = segments.length;
   const won = outcome?.result.kind === 'prize';
   const winner = outcome ? segments.findIndex((segment) => segment.id === outcome.result.id) : -1;
+  const gameOver = !loading && (outcome ? !(outcome.spinsLeft > 0) : Boolean(previousWin) || spinsLeft === 0);
 
   return (
     <PublicDialog title={t('wheel.title')} onClose={onClose} locked={busy} className="wheel-dialog">
@@ -261,6 +264,14 @@ export default function WheelDialog({ player, onClose, onPlayerLost, onClaim }) 
       ) : segments.length > 0 && spinsLeft > 0 && (
         <div className="wheel-form">
           {error ? <p className="form-error" role="alert">{error}</p> : <p className="wheel-hint">{busy ? t('wheel.spinning') : `${t('wheel.hint')} ${t('wheel.turns', { count: spinsLeft })}.`}</p>}
+        </div>
+      )}
+
+      {gameOver && onChallenge && (
+        <div className="wheel-more">
+          <strong>{t('wheel.moreTitle')}</strong>
+          <p>{t('wheel.moreText')}</p>
+          <button className="button button-primary play-scan" type="button" onClick={onChallenge}><QrCode size={18} aria-hidden="true" />{t('wheel.moreAction')}</button>
         </div>
       )}
     </PublicDialog>

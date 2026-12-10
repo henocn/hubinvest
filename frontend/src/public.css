@@ -5523,3 +5523,29 @@ main h1:not(.sr-only)::before {
   display: grid;
   gap: 22px;
 }
+
+/* Fin de partie à la roue (lot gagné ou tours épuisés) : invitation au Défi, le grand jeu, que beaucoup oubliaient. */
+.wheel-more {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 18px 16px;
+  border: 2px solid #005b3f;
+  border-radius: 6px;
+  text-align: center;
+  background: #fff7d1;
+  animation: wheel-result-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 200ms both;
+}
+
+.wheel-more strong {
+  color: #005b3f;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.wheel-more p {
+  margin: 0;
+  color: #0f1822;
+  line-height: 1.45;
+}

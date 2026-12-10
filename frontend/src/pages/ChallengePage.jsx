@@ -199,7 +199,7 @@ export default function ChallengePage({ token, openWheel = false }) {
           onClose={() => setScanner(null)}
         />
       )}
-      {wheelOpen && hasPassport && <WheelDialog player={personalToken} onClose={closeWheel} onPlayerLost={playerLost} onClaim={() => { closeWheel(); claim('roue'); }} />}
+      {wheelOpen && hasPassport && <WheelDialog player={personalToken} onClose={closeWheel} onPlayerLost={playerLost} onClaim={() => { closeWheel(); claim('roue'); }} onChallenge={['completed', 'redeemed'].includes(passport.status) ? undefined : () => { closeWheel(); setClaimFor(''); setScanner('stand'); }} />}
     </main>
   );
 }

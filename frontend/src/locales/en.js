@@ -334,6 +334,9 @@ export default {
     turns_other: "{{count}} spins to play",
     noSpins: "You have played all your spins. Thank you and enjoy your visit to the Hub!",
     alreadyWon: "You have already won",
+    moreTitle: "It’s not over!",
+    moreText: "Play the Challenge: visit the Hub’s stands, answer one question at each and win a bigger reward.",
+    moreAction: "Play the Challenge",
     spinAgain_one: "Spin again (1 spin left)",
     spinAgain_other: "Spin again ({{count}} spins left)",
     errors: {

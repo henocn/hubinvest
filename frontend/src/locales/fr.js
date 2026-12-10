@@ -334,6 +334,9 @@ export default {
     turns_other: "{{count}} tours à jouer",
     noSpins: "Vous avez joué tous vos tours. Merci et bonne visite au Hub !",
     alreadyWon: "Vous avez déjà gagné",
+    moreTitle: "Ce n’est pas fini !",
+    moreText: "Jouez au Défi : visitez les stands du Hub, répondez à une question sur chacun et gagnez une plus grande récompense.",
+    moreAction: "Jouer au Défi",
     spinAgain_one: "Tourner encore (1 tour restant)",
     spinAgain_other: "Tourner encore ({{count}} tours restants)",
     errors: {
