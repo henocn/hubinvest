@@ -1142,7 +1142,7 @@ const PASSPORTS = {
   [OTHER_PLAYER]: { id: 'passport-c', email: null, phone: '+22890000001' },
   ['d'.repeat(64)]: { id: 'passport-d', email: 'd@example.com', phone: null },
 };
-const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25 }) => {
+const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25, redeemed = 0 }) => {
   const codes = [];
   context.mock.method(settingsService, 'wheelSpinsPerPlayer', () => spins);
   context.mock.method(settingsService, 'wheelWinChance', () => chance);
@@ -1162,6 +1162,7 @@ const wheelSetup = (context, { segments, spins = 1, plays = [], chance = 25 }) =
   context.mock.method(wheelRepository, 'findActiveSegmentsForUpdate', async () => segments.filter((segment) => segment.isActive));
   context.mock.method(wheelRepository, 'recordAward', async (segment) => { segment.awarded += 1; });
   context.mock.method(wheelRepository, 'createPlay', async (values) => { plays.push(values); return values; });
+  context.mock.method(wheelRepository, 'countRedeemedRewards', async () => (typeof redeemed === 'function' ? redeemed() : redeemed));
   return { plays, codes };
 };
 
@@ -1189,7 +1190,7 @@ test('la roue se joue sans code : un tour par défaut, le lot décompté et un c
   assert.equal(prize.awarded, 1);
 });
 
-test('dès qu’on gagne un lot, c’est fini : plus de tour même s’il en restait', async (context) => {
+test('un lot gagné bloque la roue jusqu’à sa remise ; récupéré au comptoir, il rend les tours restants plus un', async (context) => {
   const prize = { id: 'p1', kind: 'prize', label: 'Casquette', quantity: 5, awarded: 0, isActive: true };
   const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
   const { plays } = wheelSetup(context, { segments: [prize, lose], spins: 3 });
@@ -1206,6 +1207,24 @@ test('dès qu’on gagne un lot, c’est fini : plus de tour même s’il en res
   await assert.rejects(wheelService.spin({ player: OTHER_PLAYER }, 'fr', () => 1), (error) => error.code === 'WHEEL_ALREADY_WON');
   assert.equal(plays.length, 2);
   assert.equal(prize.awarded, 1);
+
+  // Lot récupéré au comptoir : le tour restant, plus un tour offert, et le joueur peut gagner encore.
+  plays[1].claimedAt = new Date();
+  assert.deepEqual(await wheelService.status({ player: PLAYER }), { spinsAllowed: 4, spinsLeft: 2, won: null });
+  const third = await wheelService.spin({ player: PLAYER }, 'fr', () => 0);
+  assert.equal(third.result.kind, 'prize');
+  assert.equal(prize.awarded, 2);
+  assert.equal(third.spinsLeft, 0);
+});
+
+test('la récompense du Défi récupérée au comptoir donne un tour de roue de plus', async (context) => {
+  const lose = { id: 'l1', kind: 'lose', label: 'Dommage !', quantity: null, awarded: 0, isActive: true };
+  let redeemed = 0;
+  wheelSetup(context, { segments: [lose], spins: 1, redeemed: () => redeemed });
+  await wheelService.spin({ player: PLAYER }, 'fr', () => 0);
+  assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 0);
+  redeemed = 1;
+  assert.equal((await wheelService.status({ player: PLAYER })).spinsLeft, 1);
 });
 
 test('la chance de gagner réglée décide du tirage, sans changer les cases de la roue', async (context) => {

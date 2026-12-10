@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, CircleAlert, TimerOff } from 'lucide-react';
+import { ArrowRight, Check, CircleAlert, Disc3, TimerOff } from 'lucide-react';
 import Confetti, { ConfettiRain } from '../components/Confetti';
-import { GiftArt, TrophyArt } from '../components/ServiceArt';
+import { GiftArt, GuichetArt, TrophyArt } from '../components/ServiceArt';
 import { api } from '../lib/api';
 import { readChallengePassportToken } from '../lib/challenge-passport-store';
 import { publicErrorMessage } from '../lib/public-error';
@@ -173,6 +173,21 @@ export default function RewardPage({ sig }) {
               </button>
               <p className="reward-hint">{t('reward.collectHint')}</p>
             </>
+          )}
+          {done && (
+            // Après la remise, le visiteur est devant l'équipe : on l'envoie au guichet (bouton principal), puis à
+            // son tour de roue offert (un par lot récupéré).
+            <div className="reward-next">
+              <div className="reward-guichet">
+                <GuichetArt id="project" />
+                <strong>{t('reward.guichetTitle')}</strong>
+                <p>{t('reward.guichetText')}</p>
+                <Link className="button button-primary neon-button reward-guichet-go" to="/guichets">{t('reward.guichetAction')}<ArrowRight size={18} aria-hidden="true" /></Link>
+              </div>
+              {view.items.length > 0 && (
+                <Link className="reward-bonus" to="/roue"><Disc3 size={20} aria-hidden="true" /><span>{t('reward.bonus', { count: view.items.length })}</span><strong>{t('reward.bonusAction')}</strong></Link>
+              )}
+            </div>
           )}
         </div>
       </main>
