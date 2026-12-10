@@ -82,14 +82,17 @@ const generateCodeValue = () => Array.from({ length: CODE_LENGTH }, () => CODE_A
 
 // Joueur identifié et tours qu'il lui reste. Le nombre de tours (réglage « tours par joueur ») vaut pour la personne :
 // les tours joués sous un autre compte avec le même e-mail ou le même téléphone comptent aussi.
-// Dès qu'elle gagne un lot, c'est fini : plus aucun tour, même s'il lui en restait.
+// Un lot gagné pas encore récupéré bloque la roue (il faut d'abord passer au comptoir). Chaque lot récupéré au
+// comptoir (lot de la roue ou récompense du Défi) donne un tour de plus, et le joueur peut gagner encore.
 const playerTurns = async (player, transaction) => {
   const passport = await wheelRepository.findPlayerForUpdate(player, transaction);
   if (!passport) throw new AppError(422, 'WHEEL_PLAYER_REQUIRED', 'Identifiez-vous avant de jouer.');
-  const allowed = settingsService.wheelSpinsPerPlayer();
   const plays = (await wheelRepository.findPlayerPlays(passport, transaction)).map(plain);
-  const prize = plays.find((play) => play.resultKind === 'prize');
-  const won = prize ? { code: prize.wheelCode?.code || null, label: prize.resultLabel } : null;
+  const prizes = plays.filter((play) => play.resultKind === 'prize');
+  const pending = prizes.find((play) => !play.claimedAt);
+  const bonus = prizes.filter((play) => play.claimedAt).length + await wheelRepository.countRedeemedRewards(passport, transaction);
+  const allowed = settingsService.wheelSpinsPerPlayer() + bonus;
+  const won = pending ? { code: pending.wheelCode?.code || null, label: pending.resultLabel } : null;
   return { passport, allowed, won, spinsLeft: won ? 0 : Math.max(allowed - plays.length, 0) };
 };
 

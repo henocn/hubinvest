@@ -45,22 +45,31 @@ const findPlayerForUpdate = (token, transaction) => ChallengePassport.findOne({
   lock: transaction.LOCK.UPDATE,
 });
 
-// Tours déjà joués par la personne : ce joueur, et tout autre joueur identifié avec le même e-mail ou téléphone.
-// Avec le résultat et le code de chaque tour, pour savoir si elle a déjà gagné.
-const findPlayerPlays = (passport, transaction) => {
+// La personne : ce joueur, et tout autre joueur identifié avec le même e-mail ou téléphone.
+const samePerson = (passport) => {
   const same = [{ id: passport.id }];
   if (passport.email) same.push({ email: passport.email });
   if (passport.phone) same.push({ phone: passport.phone });
+  return { [Op.or]: same };
+};
+
+// Tours déjà joués par la personne, avec le résultat, le code et la remise de chaque tour : un lot pas encore
+// récupéré bloque la roue, un lot récupéré au comptoir donne un tour de plus.
+const findPlayerPlays = (passport, transaction) => {
+  const same = samePerson(passport);
   return WheelPlay.findAll({
-    attributes: ['id', 'resultKind', 'resultLabel', 'playedAt'],
+    attributes: ['id', 'resultKind', 'resultLabel', 'playedAt', 'claimedAt'],
     include: [
-      { model: ChallengePassport, as: 'player', attributes: [], required: true, where: { [Op.or]: same } },
+      { model: ChallengePassport, as: 'player', attributes: [], required: true, where: same },
       { model: WheelCode, as: 'wheelCode', attributes: ['code'] },
     ],
     order: [['playedAt', 'ASC']],
     transaction,
   });
 };
+
+// Récompenses du Défi déjà récupérées au comptoir par la personne : chacune donne un tour de roue de plus.
+const countRedeemedRewards = (passport, transaction) => ChallengePassport.count({ where: { [Op.and]: [samePerson(passport), { status: 'redeemed' }] }, transaction });
 
 // Code déjà attribué au joueur (celui de son premier tour).
 const findPlayerCode = async (passportId, transaction) => {
@@ -154,4 +163,5 @@ module.exports = {
   countPlays,
   countPlayed,
   findPassportPrizes,
+  countRedeemedRewards,
 };
