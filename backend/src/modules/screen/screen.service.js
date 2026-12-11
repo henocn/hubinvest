@@ -54,8 +54,8 @@ const stands = async () => (await occupantRepository.findPublic()).map((item) =>
 const getPublic = async (now = new Date()) => {
   const settings = settingsService.current();
   const [today, numbers, capsules, standList] = await Promise.all([programEventService.getToday('fr', now), counters(), latestCapsules(), stands()]);
-  const nextInterview = today.today.find((event) => event.type === 'studio' && new Date(event.endsAt || event.startsAt) > now)
-    || today.upcoming.find((event) => event.type === 'studio')
+  const nextInterview = today.today.find((event) => event.type === 'studio' && !event.timeToBeAnnounced && new Date(event.endsAt || event.startsAt) > now)
+    || today.upcoming.find((event) => event.type === 'studio' && !event.timeToBeAnnounced)
     || null;
   const video = settings.screenMode === 'video' && settings.screenVideoUrl;
   return {

@@ -75,6 +75,9 @@ export default {
     external: "ouvre la plateforme officielle",
   },
   program: {
+    tonight: "Ce soir",
+    evening: "Le soir",
+    tba: "Heure annoncée sur nos réseaux",
     types: {
       spotlight: "À l’affiche",
       highlight: "Temps fort",

@@ -22,12 +22,14 @@ export default function ProgramEventDrawer({ programEvent, occupants, onClose, o
     description: programEvent?.description || '',
     location: programEvent?.location || '',
     day: toDayInput(programEvent?.startsAt),
-    startTime: toTimeInput(programEvent?.startsAt),
+    startTime: programEvent?.timeToBeAnnounced ? '' : toTimeInput(programEvent?.startsAt),
     endTime: toTimeInput(programEvent?.endsAt),
+    timeToBeAnnounced: Boolean(programEvent?.timeToBeAnnounced),
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const isSpotlight = form.type === 'spotlight';
+  const tba = !isSpotlight && form.timeToBeAnnounced;
 
   // Met à jour un champ du formulaire.
   const setField = (field) => (event) => setForm({ ...form, [field]: event.target.value });
@@ -54,8 +56,9 @@ export default function ProgramEventDrawer({ programEvent, occupants, onClose, o
           title: form.title,
           description: form.description,
           location: form.location,
-          startsAt: toIso(form.day, form.startTime),
-          endsAt: form.endTime ? toIso(form.day, form.endTime) : null,
+          startsAt: toIso(form.day, tba ? '' : form.startTime),
+          endsAt: !tba && form.endTime ? toIso(form.day, form.endTime) : null,
+          timeToBeAnnounced: tba,
         };
       const saved = isEditing
         ? await api.updateProgramEvent(token, programEvent.id, values)
@@ -88,6 +91,12 @@ export default function ProgramEventDrawer({ programEvent, occupants, onClose, o
           </label>
           <label>Jour<input type="date" value={form.day} onChange={setField('day')} required /></label>
           {!isSpotlight && (
+            <label className="checkbox-field">
+              <input type="checkbox" checked={form.timeToBeAnnounced} onChange={(event) => setForm({ ...form, timeToBeAnnounced: event.target.checked })} />
+              Heure pas encore connue : le site affiche « Ce soir · Heure annoncée sur nos réseaux »
+            </label>
+          )}
+          {!isSpotlight && !tba && (
             <div className="drawer-field-row">
               <label>Début<input type="time" value={form.startTime} onChange={setField('startTime')} required /></label>
               <label>Fin<input type="time" value={form.endTime} onChange={setField('endTime')} min={form.startTime || undefined} /></label>

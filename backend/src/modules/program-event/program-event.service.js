@@ -24,6 +24,7 @@ const publicEvent = (event) => {
     location: values.location,
     startsAt: values.startsAt,
     endsAt: values.endsAt,
+    timeToBeAnnounced: Boolean(values.timeToBeAnnounced),
     occupant: values.occupant || null,
   };
 };
@@ -82,6 +83,14 @@ const normalize = async (values, excludedId = null) => {
     }
   }
 
+  // Heure à préciser (« Ce soir ») : seul le jour compte ; placé en fin de journée pour être listé après les rendez-vous à heure fixe.
+  if (nextValues.timeToBeAnnounced && nextValues.type !== 'spotlight') {
+    nextValues.startsAt = new Date(startOfHubDay(nextValues.startsAt).getTime() + 23 * 60 * 60 * 1000);
+    nextValues.endsAt = null;
+  } else {
+    nextValues.timeToBeAnnounced = false;
+  }
+
   if (nextValues.endsAt && new Date(nextValues.endsAt) <= new Date(nextValues.startsAt)) {
     throw new AppError(422, 'INVALID_PERIOD', 'L’heure de fin doit suivre l’heure de début.');
   }
@@ -106,6 +115,7 @@ const update = async (id, values) => {
     location: event.location,
     startsAt: event.startsAt,
     endsAt: event.endsAt,
+    timeToBeAnnounced: event.timeToBeAnnounced,
     ...values,
   };
   await programEventRepository.update(event, await normalize(merged, event.id));

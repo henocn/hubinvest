@@ -118,9 +118,11 @@ function HomeHero({ data, formats, now }) {
   const { t } = useTranslation();
   const settings = useSiteSettings();
   const today = data?.today || [];
-  const live = today.find((event) => eventState(event, now) === 'live');
-  const next = today.find((event) => eventState(event, now) === 'next');
-  const featured = live || next;
+  // Un rendez-vous « Ce soir » (heure pas encore connue) n'est mis en avant qu'une fois les rendez-vous à heure fixe passés.
+  const timed = today.filter((event) => !event.timeToBeAnnounced);
+  const live = timed.find((event) => eventState(event, now) === 'live');
+  const next = timed.find((event) => eventState(event, now) === 'next');
+  const featured = live || next || today.find((event) => event.timeToBeAnnounced);
   const location = featured && (featured.location || featured.occupant?.standLabel);
 
   return (
@@ -137,8 +139,8 @@ function HomeHero({ data, formats, now }) {
         {featured && (
           <div className={`home-hero-now${live ? ' is-live' : ''}`}>
             <span className="home-hero-label">
-              {live ? t('home.now') : t('home.next')}
-              <span>{formats.time.format(new Date(featured.startsAt))}{featured.endsAt && ` – ${formats.time.format(new Date(featured.endsAt))}`}</span>
+              {live ? t('home.now') : featured.timeToBeAnnounced ? t('program.tonight') : t('home.next')}
+              <span>{featured.timeToBeAnnounced ? t('program.tba') : <>{formats.time.format(new Date(featured.startsAt))}{featured.endsAt && ` – ${formats.time.format(new Date(featured.endsAt))}`}</>}</span>
             </span>
             <strong>{featured.title}</strong>
             <span className="home-hero-meta">
@@ -183,15 +185,15 @@ function SpotlightCard({ spotlight }) {
 }
 
 // Un rendez-vous à venir : même bloc de couleur que dans la grille du jour, avec son jour en tête.
-function UpcomingBlock({ event, formats }) {
+function UpcomingBlock({ event, formats, tonight = false }) {
   const { t } = useTranslation();
   const location = event.location || event.occupant?.standLabel;
   return (
     <li className={`day-block is-static type-${event.type}`}>
-      <span className="upcoming-day">{formats.weekday.format(new Date(event.startsAt))}</span>
+      <span className="upcoming-day">{tonight ? t('program.tonight') : formats.weekday.format(new Date(event.startsAt))}</span>
       <span className="day-block-time">
-        {formats.time.format(new Date(event.startsAt))}
-        {event.endsAt && `–${formats.time.format(new Date(event.endsAt))}`}
+        {event.timeToBeAnnounced ? (tonight ? t('program.tba') : t('program.evening')) : formats.time.format(new Date(event.startsAt))}
+        {!event.timeToBeAnnounced && event.endsAt && `–${formats.time.format(new Date(event.endsAt))}`}
         <span className="day-block-type"> · {t(`program.types.${event.type}`)}</span>
       </span>
       <strong>{event.title}</strong>
@@ -206,15 +208,21 @@ function UpcomingBlock({ event, formats }) {
   );
 }
 
-// Programme du jour : la grille horaire de la journée.
+// Programme du jour : la grille horaire de la journée, puis les rendez-vous « Ce soir » dont l'heure n'est pas encore connue.
 function TodaySchedule({ events, formats, now }) {
   const { t } = useTranslation();
+  const timed = events.filter((event) => !event.timeToBeAnnounced);
+  const tonight = events.filter((event) => event.timeToBeAnnounced);
   return (
     <section className="home-schedule" aria-labelledby="home-today-title">
       <h2 id="home-today-title">{t('home.today')}</h2>
-      {events.length > 0
-        ? <DayTimeline events={events} formats={formats} now={now} />
-        : <p className="home-schedule-empty">{t('home.noToday')}</p>}
+      {timed.length > 0 && <DayTimeline events={timed} formats={formats} now={now} />}
+      {tonight.length > 0 && (
+        <ol className="tonight-list">
+          {tonight.map((event) => <UpcomingBlock key={event.id} event={event} formats={formats} tonight />)}
+        </ol>
+      )}
+      {events.length === 0 && <p className="home-schedule-empty">{t('home.noToday')}</p>}
     </section>
   );
 }
