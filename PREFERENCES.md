@@ -43,6 +43,8 @@
 - Rencontres : deux tuiles cliquables (titre et une phrase), centrées dans la page, côte à côte sur grand écran.
 - Carte de stand : image et informations séparées, rien posé sur la photo ; seulement le nom et le numéro du stand, sans description. Cartes compactes : deux stands par ligne sur téléphone. Chaque carte a le contour des cartes de services (vert foncé, 2 px, coins arrondis de 6 px), le nom et l’emplacement sur fond vert pâle sous l’image (essayé en vert foncé et texte blanc : refusé) ; le Stand API-ZF est toujours le premier de la liste. Sous « Les stands du Hub » : « Pavillon de l’Oti ». Fiche : carrousel (défilement toutes les 2 s, arrêt au survol), « Garder contact » en haut et en fin de fiche.
 
+- Programme du jour (site) : jamais de bande « Pause » ; un long moment sans rendez-vous est simplement resserré, sans texte ni hachures.
+
 ## Défi de passage
 
 - Le public est peu à l’aise avec le numérique : rien à faire pour les occupants, et le moins de touchers possible pour le visiteur.

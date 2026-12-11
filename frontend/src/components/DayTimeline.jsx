@@ -9,7 +9,7 @@ const MIN_BLOCK = 74;
 const DEFAULT_DURATION = 45 * 60_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-// Une pause de plus d'une heure sans rendez-vous est resserrée en une fine bande.
+// Plus d’une heure sans rendez-vous est resserrée en un simple espace, sans rien d’affiché (ni « Pause », ni bande).
 const GAP_THRESHOLD = HOUR;
 const GAP_PX = 34;
 
@@ -120,12 +120,6 @@ export default function DayTimeline({ events, formats, now }) {
         {hours.map((hour) => (
           <div className="day-hour" key={hour} style={{ top: `${toPx(hour)}px` }}>
             <span>{formats.time.format(new Date(hour))}</span>
-          </div>
-        ))}
-
-        {segments.filter((segment) => segment.compressed).map((segment) => (
-          <div className="day-gap" key={segment.from} style={{ top: `${segment.px}px`, height: `${segment.height}px` }}>
-            <span>{t('home.break')}</span>
           </div>
         ))}
 

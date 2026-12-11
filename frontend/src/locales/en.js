@@ -62,7 +62,6 @@ export default {
     showPast_other: "Show the {{count}} past sessions",
     hidePast: "Hide past sessions",
     clock: "It’s {{time}}",
-    break: "Break",
   },
   services: {
     title: "API-ZF services",
