@@ -957,6 +957,23 @@ test('le stand à l’affiche couvre toute la journée et reste unique par jour'
   );
 });
 
+test('un rendez-vous à l’heure pas encore connue garde seulement son jour, placé en fin de journée', async (context) => {
+  const created = [];
+  context.mock.method(programEventRepository, 'create', async (values) => { created.push(values); return { id: 'event-b', ...values }; });
+  context.mock.method(programEventRepository, 'findById', async (id) => ({ id, ...created.at(-1) }));
+  const event = await programEventService.create({
+    type: 'talk', title: 'Live du soir', startsAt: new Date('2026-12-11T09:00:00Z'), endsAt: new Date('2026-12-11T10:00:00Z'), timeToBeAnnounced: true,
+  });
+  assert.equal(created[0].startsAt.toISOString(), '2026-12-11T23:00:00.000Z');
+  assert.equal(created[0].endsAt, null);
+  assert.equal(event.timeToBeAnnounced, true);
+  // Une heure fixe redevient une heure normale.
+  await programEventService.create({ type: 'talk', title: 'Live', startsAt: new Date('2026-12-11T17:00:00Z'), timeToBeAnnounced: false });
+  assert.equal(created[1].startsAt.toISOString(), '2026-12-11T17:00:00.000Z');
+  const { create } = require('../src/modules/program-event/program-event.validation');
+  assert.equal(create.validate({ type: 'talk', title: 'Live', startsAt: '2026-12-11T00:00:00Z' }).value.timeToBeAnnounced, false);
+});
+
 test('un élément du programme ne peut pas finir avant de commencer', async (context) => {
   context.mock.method(programEventRepository, 'create', async () => assert.fail('aucune création attendue'));
   await assert.rejects(

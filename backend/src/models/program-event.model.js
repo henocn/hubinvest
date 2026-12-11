@@ -41,6 +41,8 @@ module.exports = (sequelize, DataTypes) =>
         allowNull: true,
         field: 'ends_at',
       },
+      // Heure pas encore connue : le site affiche « Ce soir » (heure annoncée sur les réseaux), hors de la grille horaire.
+      timeToBeAnnounced: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'time_to_be_announced' },
     },
     {
       tableName: 'program_events',

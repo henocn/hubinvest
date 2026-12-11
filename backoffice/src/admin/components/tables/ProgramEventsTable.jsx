@@ -23,6 +23,7 @@ const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
 // Indique l'horaire d'un élément : toute la journée pour l'affiche, sinon début et fin.
 const scheduleLabel = (event) => {
   if (event.type === 'spotlight') return 'Toute la journée';
+  if (event.timeToBeAnnounced) return 'Le soir, heure à préciser';
   const start = timeFormatter.format(new Date(event.startsAt));
   return event.endsAt ? `${start} – ${timeFormatter.format(new Date(event.endsAt))}` : start;
 };

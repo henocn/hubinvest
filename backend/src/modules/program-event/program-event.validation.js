@@ -15,6 +15,7 @@ const fields = {
   location: optionalText(120),
   startsAt: Joi.date().iso(),
   endsAt: Joi.date().iso().allow(null),
+  timeToBeAnnounced: Joi.boolean(),
 };
 
 const create = Joi.object({
@@ -24,6 +25,7 @@ const create = Joi.object({
   description: fields.description.default(null),
   location: fields.location.default(null),
   startsAt: fields.startsAt.required(),
+  timeToBeAnnounced: fields.timeToBeAnnounced.default(false),
 });
 
 const update = Joi.object(fields).min(1);

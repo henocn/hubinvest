@@ -75,6 +75,9 @@ export default {
     external: "opens the official platform",
   },
   program: {
+    tonight: "Tonight",
+    evening: "Evening",
+    tba: "Time announced on our social media",
     types: {
       spotlight: "Spotlight",
       highlight: "Highlight",
